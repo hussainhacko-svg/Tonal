@@ -2,6 +2,23 @@
 <!-- Needs review by a fluent speaker before release. -->
 <resources>
     <string name="app_name">Tonal</string>
-    <string name="gallery_empty_title">لا توجد أدوات بعد</string>
-    <string name="gallery_empty_body">ستظهر الأدوات هنا عند إضافتها.</string>
+    <string name="add_to_home_screen">إضافة إلى الشاشة الرئيسية</string>
+    <string name="add_unsupported">لا يتيح مشغّل التطبيقات هذا إضافة الأدوات من داخل التطبيق. اضغط مطولًا على الشاشة الرئيسية ثم اختر الأدوات.</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="widget_preview">معاينة الأداة</string>
+    <string name="option_color">اللون</string>
+    <string name="palette_wallpaper_primary">الخلفية، اللون الأساسي</string>
+    <string name="palette_wallpaper_secondary">الخلفية، لون هادئ</string>
+    <string name="palette_wallpaper_tertiary">الخلفية، لون مميز</string>
+    <string name="palette_violet">بنفسجي</string>
+    <string name="palette_rose">وردي</string>
+    <string name="option_theme">المظهر</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="option_opacity">عتامة الخلفية</string>
+    <string name="option_show_date">إظهار التاريخ عند توفر مساحة</string>
+    <string name="digital_clock_name">ساعة رقمية</string>
+    <string name="digital_clock_description">الوقت، مع التاريخ عند توفر مساحة</string>
 </resources>

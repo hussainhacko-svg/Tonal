@@ -8,13 +8,12 @@ Tonal is a free, open source Android app that gives people a small set of polish
 
 ## Status
 
-Project set up 2026-12-22: it builds and opens to an empty gallery. No widgets yet, and nothing has been committed. Keep this section current.
+The project is public at https://github.com/hussainhacko-svg/Tonal. The digital clock was built 2026-12-22 and works on the Android 12 and 17 emulators. Still to check for it: TalkBack, and a real phone. Keep this section current.
 
 Next steps:
 
-1. Build the digital clock completely, including its configuration screen. It sets the pattern for the rest.
-2. Then: date, analog clock, battery, current weather, forecast.
-3. Finish the gallery and settings, then prepare the release.
+1. Build the date, analog clock, battery, current weather and forecast widgets, in that order, following the digital clock's pattern.
+2. Finish the gallery and settings, then prepare the release.
 
 ## Owner's decisions
 
@@ -52,7 +51,7 @@ Chosen by the agent, not the owner. They can change for a good reason; tell the 
 
 - **UI:** Kotlin, Jetpack Compose with Material 3 for the app, Glance for widgets.
 - **Structure:** start with one `:app` module, with packages for `widgets`, `design`, `data` and `ui`. Split it only when there is a real need.
-- **Storage:** DataStore for widget options (one set per placed widget) and cached weather.
+- **Storage:** DataStore. Widget options use Glance's own per-widget state, which is deleted with the widget. Cached weather gets its own store.
 - **Background work:** WorkManager.
 - **Weather:** Open-Meteo for forecasts and city search. No API key.
 - **SDK:** target 37, compile against 37.2, which the current Compose libraries need (37.1 or later).
@@ -63,6 +62,10 @@ Chosen by the agent, not the owner. They can change for a good reason; tell the 
 
 - Widgets are drawn by the launcher from RemoteViews. Glance supports much less than Compose, so check that it can do something before designing around it.
 - `TextClock` and `AnalogClock` update themselves without waking the app. Glance has no equivalent, so embed them with `AndroidRemoteViews`. `TextClock` can also show the date.
+- Glance skips content whose inputs have not changed. Anything else a widget depends on, such as the system language, must be observable; see `SystemLocale`.
+- Glance's `actionStartActivity` adds a data URI, so implicit intents match no app. Use a `PendingIntent` on a RemoteViews view.
+- Glance alone brings in an old WorkManager that crashes minified builds, so keep the direct dependency. Always run a release build before calling something done.
+- WorkManager adds four install-time permissions, none of which prompt the user: wake lock, network state, start at boot and foreground service.
 - Periodic work runs at most every 15 minutes, and often later. The battery level will lag.
 - Android's docs disagree on whether a manifest receiver gets `ACTION_POWER_CONNECTED` and `ACTION_POWER_DISCONNECTED`: the battery guide says to use one, but the list of exempt broadcasts omits them. Test on a device before relying on it.
 - Launchers differ in grid size, padding and corner radius, so a cell has no fixed dp size.

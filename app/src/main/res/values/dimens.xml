@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="widget_padding">12dp</dimen>
+    <dimen name="widget_padding_short">4dp</dimen>
+    <!-- In sp so that the date gets more room at large font sizes. -->
+    <dimen name="clock_date_height">24sp</dimen>
+</resources>

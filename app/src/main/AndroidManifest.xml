@@ -17,6 +17,29 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Exported because some launchers start the configuration screen directly. -->
+        <activity
+            android:name=".ui.DigitalClockConfigActivity"
+            android:exported="true"
+            android:label="@string/digital_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".widgets.clock.DigitalClockReceiver"
+            android:exported="true"
+            android:label="@string/digital_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/digital_clock_info" />
+        </receiver>
     </application>
 
 </manifest>

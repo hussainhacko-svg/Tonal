@@ -14,7 +14,7 @@ class MainActivityTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun opensToTheGallery() {
-        rule.onNodeWithText(rule.activity.getString(R.string.gallery_empty_title)).assertIsDisplayed()
+    fun galleryListsTheDigitalClock() {
+        rule.onNodeWithText(rule.activity.getString(R.string.digital_clock_name)).assertIsDisplayed()
     }
 }

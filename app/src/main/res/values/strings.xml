@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tonal</string>
-    <string name="gallery_empty_title">No widgets yet</string>
-    <string name="gallery_empty_body">Widgets will appear here as they are added.</string>
+    <string name="add_to_home_screen">Add to home screen</string>
+    <string name="add_unsupported">This launcher can\'t add widgets from an app. Touch and hold your home screen, then choose Widgets.</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="widget_preview">Widget preview</string>
+    <string name="option_color">Color</string>
+    <string name="palette_wallpaper_primary">Wallpaper, main color</string>
+    <string name="palette_wallpaper_secondary">Wallpaper, muted color</string>
+    <string name="palette_wallpaper_tertiary">Wallpaper, accent color</string>
+    <string name="palette_violet">Violet</string>
+    <string name="palette_rose">Rose</string>
+    <string name="option_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="option_opacity">Background opacity</string>
+    <string name="option_show_date">Show date when there is space</string>
+    <string name="digital_clock_name">Digital clock</string>
+    <string name="digital_clock_description">The time, with the date when there is space</string>
 </resources>
