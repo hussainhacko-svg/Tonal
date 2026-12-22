@@ -4,12 +4,15 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
+import io.github.hussainhacko_svg.tonal.widgets.WidgetOptions
 
 data class DigitalClockOptions(
-    val style: WidgetStyle = WidgetStyle(),
+    override val style: WidgetStyle = WidgetStyle(),
     val showDate: Boolean = true,
-) {
-    fun toPreferences(): Preferences = mutablePreferencesOf().also {
+) : WidgetOptions<DigitalClockOptions> {
+    override fun withStyle(style: WidgetStyle) = copy(style = style)
+
+    override fun toPreferences(): Preferences = mutablePreferencesOf().also {
         style.writeTo(it)
         it[SHOW_DATE] = showDate
     }

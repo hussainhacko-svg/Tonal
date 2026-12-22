@@ -11,6 +11,9 @@
     <string name="option_show_date">إظهار التاريخ عند توفر مساحة</string>
     <string name="digital_clock_name">ساعة رقمية</string>
     <string name="digital_clock_description">الوقت، مع التاريخ عند توفر مساحة</string>
+    <string name="date_name">التاريخ</string>
+    <string name="date_description">يوم الأسبوع واليوم والشهر</string>
+    <string name="option_show_weekday">إظهار يوم الأسبوع</string>
     <string name="tab_background">الخلفية</string>
     <string name="tab_text">النص</string>
     <string name="tab_shape">الشكل</string>

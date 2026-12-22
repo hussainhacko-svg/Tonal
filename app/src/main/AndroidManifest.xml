@@ -28,6 +28,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.DateWidgetConfigActivity"
+            android:exported="true"
+            android:label="@string/date_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".widgets.clock.DigitalClockReceiver"
             android:exported="true"
@@ -39,6 +48,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/digital_clock_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.date.DateWidgetReceiver"
+            android:exported="true"
+            android:label="@string/date_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/date_info" />
         </receiver>
     </application>
 

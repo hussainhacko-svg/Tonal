@@ -11,8 +11,8 @@ import java.util.Locale
  * app's own language.
  *
  * Observable because Glance skips content whose inputs are unchanged. Without this, a widget
- * updated shortly before a language change would keep the old language. Receivers must call
- * [refresh] on ACTION_LOCALE_CHANGED.
+ * updated shortly before a language change would keep the old language. [LocalizedWidgetReceiver]
+ * keeps it current.
  */
 object SystemLocale {
     var current: Locale by mutableStateOf(read())

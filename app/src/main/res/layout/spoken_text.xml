@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What TalkBack reads instead of the visible text, which is split up and shortened to look good.
+     It is transparent rather than invisible, because TalkBack skips invisible views. -->
+<TextClock xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/spoken_text"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:maxLines="1"
+    android:textColor="@android:color/transparent" />
