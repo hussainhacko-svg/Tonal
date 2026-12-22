@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fades the second color in over the first. The level is GradientDirection.level. -->
+<level-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:maxLevel="0" android:drawable="@android:color/transparent" />
+    <item android:maxLevel="1">
+        <shape>
+            <gradient
+                android:angle="270"
+                android:endColor="#FFFFFFFF"
+                android:startColor="#00FFFFFF" />
+        </shape>
+    </item>
+    <item android:maxLevel="2">
+        <shape>
+            <gradient
+                android:angle="0"
+                android:endColor="#FFFFFFFF"
+                android:startColor="#00FFFFFF" />
+        </shape>
+    </item>
+    <item android:maxLevel="3">
+        <shape>
+            <gradient
+                android:angle="315"
+                android:endColor="#FFFFFFFF"
+                android:startColor="#00FFFFFF" />
+        </shape>
+    </item>
+</level-list>

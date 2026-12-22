@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wallpaper colors that swap to a matching grade in dark mode. The launcher looks them up, so
+  widgets follow the wallpaper and dark mode without waking the app. The numbers are Material 3
+  tones; the swaps must match WidgetColor.darkGrade, which a test checks.
+-->
+<resources>
+    <color name="wallpaper_primary_99">@android:color/system_accent1_10</color>
+    <color name="wallpaper_primary_95">@android:color/system_accent1_50</color>
+    <color name="wallpaper_primary_90">@android:color/system_accent1_100</color>
+    <color name="wallpaper_primary_80">@android:color/system_accent1_200</color>
+    <color name="wallpaper_primary_70">@android:color/system_accent1_300</color>
+    <color name="wallpaper_primary_60">@android:color/system_accent1_400</color>
+    <color name="wallpaper_primary_40">@android:color/system_accent1_600</color>
+    <color name="wallpaper_primary_30">@android:color/system_accent1_700</color>
+    <color name="wallpaper_primary_20">@android:color/system_accent1_800</color>
+    <color name="wallpaper_primary_10">@android:color/system_accent1_900</color>
+    <color name="wallpaper_secondary_99">@android:color/system_accent2_10</color>
+    <color name="wallpaper_secondary_95">@android:color/system_accent2_50</color>
+    <color name="wallpaper_secondary_90">@android:color/system_accent2_100</color>
+    <color name="wallpaper_secondary_80">@android:color/system_accent2_200</color>
+    <color name="wallpaper_secondary_70">@android:color/system_accent2_300</color>
+    <color name="wallpaper_secondary_60">@android:color/system_accent2_400</color>
+    <color name="wallpaper_secondary_40">@android:color/system_accent2_600</color>
+    <color name="wallpaper_secondary_30">@android:color/system_accent2_700</color>
+    <color name="wallpaper_secondary_20">@android:color/system_accent2_800</color>
+    <color name="wallpaper_secondary_10">@android:color/system_accent2_900</color>
+    <color name="wallpaper_tertiary_99">@android:color/system_accent3_10</color>
+    <color name="wallpaper_tertiary_95">@android:color/system_accent3_50</color>
+    <color name="wallpaper_tertiary_90">@android:color/system_accent3_100</color>
+    <color name="wallpaper_tertiary_80">@android:color/system_accent3_200</color>
+    <color name="wallpaper_tertiary_70">@android:color/system_accent3_300</color>
+    <color name="wallpaper_tertiary_60">@android:color/system_accent3_400</color>
+    <color name="wallpaper_tertiary_40">@android:color/system_accent3_600</color>
+    <color name="wallpaper_tertiary_30">@android:color/system_accent3_700</color>
+    <color name="wallpaper_tertiary_20">@android:color/system_accent3_800</color>
+    <color name="wallpaper_tertiary_10">@android:color/system_accent3_900</color>
+</resources>

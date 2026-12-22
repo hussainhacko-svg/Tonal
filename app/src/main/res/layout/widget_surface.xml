@@ -1,8 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_surface"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:importantForAccessibility="no"
-    android:scaleType="fitXY"
-    android:src="@drawable/widget_background" />
+    android:importantForAccessibility="no">
+
+    <!-- Grouped so that opacity applies to both colors as one. -->
+    <FrameLayout
+        android:id="@+id/surface_colors"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:id="@+id/surface_fill"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_fill" />
+
+        <ImageView
+            android:id="@+id/surface_gradient"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_gradient" />
+    </FrameLayout>
+
+    <ImageView
+        android:id="@+id/surface_border"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_border" />
+
+</FrameLayout>

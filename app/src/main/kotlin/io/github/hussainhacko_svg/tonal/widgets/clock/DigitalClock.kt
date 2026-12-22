@@ -11,7 +11,6 @@ import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
@@ -27,7 +26,9 @@ import androidx.glance.currentState
 import androidx.glance.layout.fillMaxSize
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.design.WidgetSurface
+import io.github.hussainhacko_svg.tonal.design.setStyledClock
 import io.github.hussainhacko_svg.tonal.widgets.SystemLocale
+import io.github.hussainhacko_svg.tonal.widgets.loadWidgetState
 import java.util.Locale
 
 private val WIDE = 200.dp
@@ -43,13 +44,14 @@ class DigitalClockReceiver : GlanceAppWidgetReceiver() {
 }
 
 class DigitalClock : GlanceAppWidget() {
-    // The launcher picks the best fit while resizing, without waking the app.
-    override val sizeMode = SizeMode.Responsive(
-        setOf(DpSize(100.dp, 40.dp), DpSize(WIDE, 40.dp), DpSize(100.dp, TALL), DpSize(WIDE, TALL)),
-    )
+    override val sizeMode = SizeMode.Exact
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent {
-        DigitalClockContent(DigitalClockOptions.from(currentState<Preferences>()), SystemLocale.current)
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val initial = loadWidgetState(context, id)
+        provideContent {
+            val state = currentState<Preferences>().takeIf { it.asMap().isNotEmpty() } ?: initial
+            DigitalClockContent(DigitalClockOptions.from(state), SystemLocale.current)
+        }
     }
 }
 
@@ -66,22 +68,14 @@ private fun DigitalClockContent(options: DigitalClockOptions, locale: Locale) {
     )
     WidgetSurface(options.style, openClockApp) {
         AndroidRemoteViews(
-            remoteViews = clockViews(
-                context = context,
-                options = options,
-                locale = locale,
-                wide = size.width >= WIDE,
-                tall = size.height >= TALL,
-            ).apply { setOnClickPendingIntent(R.id.clock_root, openClockApp) },
+            remoteViews = clockViews(context, options, locale, wide = size.width >= WIDE, tall = size.height >= TALL)
+                .apply { setOnClickPendingIntent(R.id.clock_root, openClockApp) },
             modifier = GlanceModifier.fillMaxSize(),
         )
     }
 }
 
-/**
- * Uses TextClock, which the launcher keeps up to date by itself. The launcher also formats the
- * text, so [locale] must be the system language rather than the app's.
- */
+/** The launcher formats the text, so [locale] must be the system language, not the app's. */
 private fun clockViews(
     context: Context,
     options: DigitalClockOptions,
@@ -89,30 +83,32 @@ private fun clockViews(
     wide: Boolean,
     tall: Boolean,
 ): RemoteViews {
+    val style = options.style
     val pattern12 = DateFormat.getBestDateTimePattern(locale, "hm")
     val pattern24 = DateFormat.getBestDateTimePattern(locale, "Hm")
     val isStacked = tall && !wide
-    val color = options.style.palette.colors(options.style.theme).onContainer
 
     return RemoteViews(context.packageName, R.layout.digital_clock).apply {
-        setInt(R.id.clock_time, "setMaxLines", if (isStacked) 2 else 1)
-        setCharSequence(
-            R.id.clock_time,
-            "setFormat12Hour",
-            when {
+        setStyledClock(
+            context = context,
+            slot = R.id.clock_time,
+            style = style,
+            color = style.shownText,
+            format12 = when {
                 isStacked -> stacked(pattern12)
                 wide -> withSmallDayPeriod(pattern12)
                 else -> withoutDayPeriod(pattern12)
             },
+            format24 = if (isStacked) stacked(pattern24) else pattern24,
+            lines = if (isStacked) 2 else 1,
         )
-        setCharSequence(R.id.clock_time, "setFormat24Hour", if (isStacked) stacked(pattern24) else pattern24)
-        setColor(R.id.clock_time, "setTextColor", color)
-
-        val datePattern = DateFormat.getBestDateTimePattern(locale, if (wide) "EEEEdMMMM" else "EEEdMMM")
-        setViewVisibility(R.id.clock_date, if (tall && options.showDate) View.VISIBLE else View.GONE)
-        setCharSequence(R.id.clock_date, "setFormat12Hour", datePattern)
-        setCharSequence(R.id.clock_date, "setFormat24Hour", datePattern)
-        setColor(R.id.clock_date, "setTextColor", color)
+        if (tall && options.showDate) {
+            val datePattern = DateFormat.getBestDateTimePattern(locale, if (wide) "EEEEdMMMM" else "EEEdMMM")
+            setStyledClock(context, R.id.clock_date, style, style.shownAccent, datePattern, datePattern)
+            setViewVisibility(R.id.clock_date, View.VISIBLE)
+        } else {
+            setViewVisibility(R.id.clock_date, View.GONE)
+        }
     }
 }
 

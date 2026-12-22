@@ -11,9 +11,10 @@ These apply to every change. To make an exception, get the owner's agreement and
 
 ## Design
 
-- Take all colors from Material 3 color roles, paired correctly (`onPrimary` on `primary`). No hardcoded colors.
-- Text contrast is at least 4.5:1, or 3:1 for large text and icons, at every opacity the user can choose.
-- Use the system widget corner radius for rectangular widgets.
+- App screens take all colors from Material 3 color roles, paired correctly (`onPrimary` on `primary`). Widgets take them from `WidgetStyle`. No hardcoded colors.
+- Every widget that can be styled supports the whole shared style. Add new style options to the shared system, not to one widget.
+- Text contrast is at least 4.5:1, or 3:1 for large text and icons, against the widget's own background. When the background is transparent enough for the wallpaper to affect this, tell the user.
+- Use the system widget corner radius unless the user chooses other corners.
 - Adapt to the size the launcher reports. Nothing may be clipped at the smallest supported size.
 - Touch targets are at least 48x48 dp.
 

@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import io.github.hussainhacko_svg.tonal.R
+import io.github.hussainhacko_svg.tonal.design.DefaultStyle
+import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockReceiver
@@ -59,7 +62,9 @@ private fun DigitalClockCard() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val widget = remember { DigitalClock() }
-    val state = remember { DigitalClockOptions().toPreferences() }
+    // Shows what a newly added widget will look like.
+    val style by remember { DefaultStyle.flow(context) }.collectAsState(WidgetStyle())
+    val state = remember(style) { DigitalClockOptions(style).toPreferences() }
     var unsupported by remember { mutableStateOf(false) }
 
     Card(Modifier.fillMaxWidth()) {

@@ -1,95 +1,192 @@
 package io.github.hussainhacko_svg.tonal.design
 
-import androidx.annotation.ColorRes
+import android.content.Context
+import androidx.annotation.DimenRes
+import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
 import io.github.hussainhacko_svg.tonal.R
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
-enum class WidgetTheme(@param:StringRes val label: Int) {
-    System(R.string.theme_system),
-    Light(R.string.theme_light),
-    Dark(R.string.theme_dark),
+/** Fonts that come with Android. Launchers do not load fonts bundled with an app. */
+enum class WidgetFont(@param:StringRes val label: Int, val familyName: String, @param:LayoutRes val clockLayout: Int) {
+    Phone(R.string.font_phone, "sans-serif-medium", R.layout.styled_clock_phone),
+    Heavy(R.string.font_heavy, "sans-serif-black", R.layout.styled_clock_heavy),
+    Light(R.string.font_light, "sans-serif-light", R.layout.styled_clock_light),
+    Condensed(R.string.font_condensed, "sans-serif-condensed-medium", R.layout.styled_clock_condensed),
+    Serif(R.string.font_serif, "serif", R.layout.styled_clock_serif),
+    Mono(R.string.font_mono, "monospace", R.layout.styled_clock_mono),
 }
 
-/** A Material 3 container color and the color for content on top of it. */
-data class ColorPair(@param:ColorRes val container: Int, @param:ColorRes val onContainer: Int)
-
-enum class WidgetPalette(
-    @param:StringRes val label: Int,
-    private val system: ColorPair,
-    private val light: ColorPair,
-    private val dark: ColorPair,
-) {
-    WallpaperPrimary(
-        R.string.palette_wallpaper_primary,
-        ColorPair(R.color.wallpaper_primary_container, R.color.wallpaper_primary_on_container),
-        ColorPair(R.color.wallpaper_primary_container_light, R.color.wallpaper_primary_on_container_light),
-        ColorPair(R.color.wallpaper_primary_container_dark, R.color.wallpaper_primary_on_container_dark),
-    ),
-    WallpaperSecondary(
-        R.string.palette_wallpaper_secondary,
-        ColorPair(R.color.wallpaper_secondary_container, R.color.wallpaper_secondary_on_container),
-        ColorPair(R.color.wallpaper_secondary_container_light, R.color.wallpaper_secondary_on_container_light),
-        ColorPair(R.color.wallpaper_secondary_container_dark, R.color.wallpaper_secondary_on_container_dark),
-    ),
-    WallpaperTertiary(
-        R.string.palette_wallpaper_tertiary,
-        ColorPair(R.color.wallpaper_tertiary_container, R.color.wallpaper_tertiary_on_container),
-        ColorPair(R.color.wallpaper_tertiary_container_light, R.color.wallpaper_tertiary_on_container_light),
-        ColorPair(R.color.wallpaper_tertiary_container_dark, R.color.wallpaper_tertiary_on_container_dark),
-    ),
-    Violet(
-        R.string.palette_violet,
-        ColorPair(R.color.violet_container, R.color.violet_on_container),
-        ColorPair(R.color.violet_container_light, R.color.violet_on_container_light),
-        ColorPair(R.color.violet_container_dark, R.color.violet_on_container_dark),
-    ),
-    Rose(
-        R.string.palette_rose,
-        ColorPair(R.color.rose_container, R.color.rose_on_container),
-        ColorPair(R.color.rose_container_light, R.color.rose_on_container_light),
-        ColorPair(R.color.rose_container_dark, R.color.rose_on_container_dark),
-    ),
-    ;
-
-    fun colors(theme: WidgetTheme): ColorPair = when (theme) {
-        WidgetTheme.System -> system
-        WidgetTheme.Light -> light
-        WidgetTheme.Dark -> dark
-    }
+/** [level] selects the drawing in widget_gradient.xml. */
+enum class GradientDirection(@param:StringRes val label: Int, val level: Int) {
+    None(R.string.gradient_none, 0),
+    Down(R.string.gradient_down, 1),
+    Across(R.string.gradient_across, 2),
+    Diagonal(R.string.gradient_diagonal, 3),
 }
 
-/** Appearance options that every widget shares. */
+enum class WidgetCorners(@param:StringRes val label: Int, @param:DimenRes val radius: Int) {
+    Square(R.string.corner_square, R.dimen.corner_square),
+    Slight(R.string.corner_slight, R.dimen.corner_slight),
+    System(R.string.corner_system, android.R.dimen.system_app_widget_background_radius),
+    Round(R.string.corner_round, R.dimen.corner_round),
+    Full(R.string.corner_full, R.dimen.corner_full),
+}
+
+enum class WidgetBorder(@param:StringRes val label: Int) {
+    None(R.string.border_none),
+    Thin(R.string.border_thin),
+    Medium(R.string.border_medium),
+    Thick(R.string.border_thick),
+}
+
+enum class WidgetAlignment(@param:StringRes val label: Int) {
+    Start(R.string.align_start),
+    Center(R.string.align_center),
+    End(R.string.align_end),
+}
+
+/**
+ * Appearance options that every widget shares.
+ *
+ * The chosen colors are kept as they are, even when a later choice makes them unusable. The
+ * "shown" properties are what widgets must draw: always readable on the background.
+ */
 data class WidgetStyle(
-    val palette: WidgetPalette = WidgetPalette.WallpaperPrimary,
-    val theme: WidgetTheme = WidgetTheme.System,
-    private val requestedOpacity: Int = 100,
+    val background: WidgetColor = WidgetColor(ColorFamily.WallpaperPrimary, 90),
+    val gradient: GradientDirection = GradientDirection.None,
+    val secondColor: WidgetColor = WidgetColor(ColorFamily.WallpaperTertiary, 80),
+    val opacity: Int = 100,
+    val adaptsToDark: Boolean = true,
+    val font: WidgetFont = WidgetFont.Phone,
+    /** Null picks a color that suits the background. */
+    val text: WidgetColor? = null,
+    /** For less important text. Null uses the main text color. */
+    val accent: WidgetColor? = null,
+    val textSize: Int = 100,
+    val alignment: WidgetAlignment = WidgetAlignment.Center,
+    val corners: WidgetCorners = WidgetCorners.System,
+    val border: WidgetBorder = WidgetBorder.None,
+    val borderColor: WidgetColor = WidgetColor(ColorFamily.WallpaperPrimary, 40),
 ) {
-    /** Background opacity in percent, never so low that text becomes hard to read. */
-    val opacity: Int get() = requestedOpacity.coerceIn(minOpacity(theme), 100)
+    /** The text is seen mostly against the wallpaper, so the background color does not limit it. */
+    private val isClear: Boolean get() = opacity < 50
+
+    /** Dark backgrounds already suit dark mode, and the wallpaper does not change with it. */
+    val canAdaptToDark: Boolean get() = background.isLight && !isClear
+
+    val swapsInDark: Boolean get() = adaptsToDark && canAdaptToDark
+
+    /** Both gradient colors are light or both are dark; otherwise no text would suit the whole. */
+    val secondGrades: List<Int> get() = WidgetColor.GRADES.filter { (it >= 60) == background.isLight }
+
+    val shownSecondColor: WidgetColor
+        get() = if (secondColor.grade in secondGrades) {
+            secondColor
+        } else {
+            secondColor.withGrade(if (background.isLight) 80 else 30)
+        }
+
+    val textGrades: List<Int> get() = WidgetColor.GRADES.filter(::isReadable)
+
+    /** On a clear background, near-white is the safest guess, as launchers do for icon labels. */
+    val shownText: WidgetColor
+        get() = readable(
+            text ?: background.withGrade(
+                when {
+                    isClear -> 99
+                    background.isLight -> 10
+                    else -> 90
+                },
+            ),
+        )
+
+    val shownAccent: WidgetColor get() = accent?.let(::readable) ?: shownText
+
+    /** Selects the drawing in widget_border.xml. */
+    val borderLevel: Int
+        get() = if (border == WidgetBorder.None) 0 else corners.ordinal * 3 + border.ordinal
+
+    /** Whether the wallpaper can show through enough to make text hard to read. */
+    val dependsOnWallpaper: Boolean get() = opacity < if (background.isLight && !adaptsToDark) 60 else 90
+
+    private fun isReadable(grade: Int) = isClear || WidgetColor.isReadable(grade, background.grade) &&
+        (gradient == GradientDirection.None || WidgetColor.isReadable(grade, shownSecondColor.grade))
+
+    private fun readable(color: WidgetColor): WidgetColor =
+        if (isReadable(color.grade)) color else color.withGrade(if (background.isLight) 10 else 99)
 
     fun writeTo(preferences: MutablePreferences) {
-        preferences[PALETTE] = palette.name
-        preferences[THEME] = theme.name
+        preferences[BACKGROUND] = background.toString()
+        preferences[GRADIENT] = gradient.name
+        preferences[SECOND_COLOR] = secondColor.toString()
         preferences[OPACITY] = opacity
+        preferences[ADAPTS_TO_DARK] = adaptsToDark
+        preferences[FONT] = font.name
+        preferences[TEXT] = text?.toString().orEmpty()
+        preferences[ACCENT] = accent?.toString().orEmpty()
+        preferences[TEXT_SIZE] = textSize
+        preferences[ALIGNMENT] = alignment.name
+        preferences[CORNERS] = corners.name
+        preferences[BORDER] = border.name
+        preferences[BORDER_COLOR] = borderColor.toString()
     }
 
     companion object {
-        private val PALETTE = stringPreferencesKey("palette")
-        private val THEME = stringPreferencesKey("theme")
+        const val MIN_TEXT_SIZE = 50
+
+        private val BACKGROUND = stringPreferencesKey("background")
+        private val GRADIENT = stringPreferencesKey("gradient")
+        private val SECOND_COLOR = stringPreferencesKey("second_color")
         private val OPACITY = intPreferencesKey("opacity")
+        private val ADAPTS_TO_DARK = booleanPreferencesKey("adapts_to_dark")
+        private val FONT = stringPreferencesKey("font")
+        private val TEXT = stringPreferencesKey("text")
+        private val ACCENT = stringPreferencesKey("accent")
+        private val TEXT_SIZE = intPreferencesKey("text_size")
+        private val ALIGNMENT = stringPreferencesKey("alignment")
+        private val CORNERS = stringPreferencesKey("corners")
+        private val BORDER = stringPreferencesKey("border")
+        private val BORDER_COLOR = stringPreferencesKey("border_color")
 
-        /** Lowest opacity that keeps 4.5:1 text contrast on any wallpaper. Checked by ContrastTest. */
-        fun minOpacity(theme: WidgetTheme): Int = if (theme == WidgetTheme.Light) 60 else 90
+        fun from(preferences: Preferences): WidgetStyle {
+            val default = WidgetStyle()
+            return WidgetStyle(
+                background = WidgetColor.parse(preferences[BACKGROUND]) ?: default.background,
+                gradient = preferences.enum(GRADIENT, default.gradient),
+                secondColor = WidgetColor.parse(preferences[SECOND_COLOR]) ?: default.secondColor,
+                opacity = (preferences[OPACITY] ?: default.opacity).coerceIn(0, 100),
+                adaptsToDark = preferences[ADAPTS_TO_DARK] ?: default.adaptsToDark,
+                font = preferences.enum(FONT, default.font),
+                text = WidgetColor.parse(preferences[TEXT]),
+                accent = WidgetColor.parse(preferences[ACCENT]),
+                textSize = (preferences[TEXT_SIZE] ?: default.textSize).coerceIn(MIN_TEXT_SIZE, 100),
+                alignment = preferences.enum(ALIGNMENT, default.alignment),
+                corners = preferences.enum(CORNERS, default.corners),
+                border = preferences.enum(BORDER, default.border),
+                borderColor = WidgetColor.parse(preferences[BORDER_COLOR]) ?: default.borderColor,
+            )
+        }
 
-        fun from(preferences: Preferences) = WidgetStyle(
-            palette = WidgetPalette.entries.find { it.name == preferences[PALETTE] }
-                ?: WidgetPalette.WallpaperPrimary,
-            theme = WidgetTheme.entries.find { it.name == preferences[THEME] } ?: WidgetTheme.System,
-            requestedOpacity = preferences[OPACITY] ?: 100,
-        )
+        private inline fun <reified T : Enum<T>> Preferences.enum(key: Preferences.Key<String>, default: T): T =
+            enumValues<T>().find { it.name == this[key] } ?: default
+    }
+}
+
+private val Context.defaultStyleStore by preferencesDataStore("default_style")
+
+/** The style that newly added widgets start with. */
+object DefaultStyle {
+    fun flow(context: Context): Flow<WidgetStyle> = context.defaultStyleStore.data.map(WidgetStyle::from)
+
+    suspend fun save(context: Context, style: WidgetStyle) {
+        context.defaultStyleStore.updateData { it.toMutablePreferences().also(style::writeTo) }
     }
 }

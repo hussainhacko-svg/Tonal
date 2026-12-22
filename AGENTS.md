@@ -8,7 +8,7 @@ Tonal is a free, open source Android app that gives people a small set of polish
 
 ## Status
 
-The project is public at https://github.com/hussainhacko-svg/Tonal. The digital clock was built 2026-12-22 and works on the Android 12 and 17 emulators. Still to check for it: TalkBack, and a real phone. Keep this section current.
+The project is public at https://github.com/hussainhacko-svg/Tonal. The digital clock was built 2026-12-22 and works on the Android 12 and 17 emulators. The shared style system followed on 2026-12-23. Still to check: TalkBack, and a real phone. Keep this section current.
 
 Next steps:
 
@@ -29,6 +29,9 @@ Do not change these without asking.
 | Release | Open source, through GitHub and F-Droid |
 | Languages | English and Arabic |
 | Weather location | City search, plus optional approximate location |
+| Styling | Every widget that can be styled shares the same style options (see below) |
+| Colors | A curated palette with many grades per color, not a free color picker |
+| New widgets | Each widget keeps its own style; one saved style is the default for new ones |
 
 ## Version 1
 
@@ -41,7 +44,15 @@ Do not change these without asking.
 | Current weather | Temperature, condition, place | 2x1, 2x2 |
 | Forecast | Coming hours and days | 4x2, 4x4 |
 
-The app itself has a widget gallery, a configuration screen with live preview for each widget, and settings. Widget options are color (wallpaper or built-in palette), light/dark/system, background opacity, and a few choices specific to that widget.
+The app itself has a widget gallery, a configuration screen with live preview for each widget, and settings. Each widget adds a few choices of its own to the shared style.
+
+### Shared style
+
+- **Background:** color and grade, opacity down to 0%, a gradient with a second color, and whether light backgrounds darken in dark mode.
+- **Text:** font, size, position, and main and secondary color. Only grades that are readable on the background are offered.
+- **Shape:** corners, and a border with its own color.
+
+The code is in `design` (`WidgetStyle`, `WidgetColor`, `WidgetSurface`, `setStyledClock`) and `ui/StyleOptions.kt`. A new widget draws inside `WidgetSurface`, uses `SizeMode.Exact`, loads its options with `loadWidgetState`, and shows `StyleOptions` and `StyleActions` on its configuration screen. Text that is not a clock needs its own `styled_text` layout for each font.
 
 **Not in version 1:** world clock, countdown, notes, to-do, photo, calendar, music, Bluetooth battery.
 
@@ -62,6 +73,8 @@ Chosen by the agent, not the owner. They can change for a good reason; tell the 
 
 - Widgets are drawn by the launcher from RemoteViews. Glance supports much less than Compose, so check that it can do something before designing around it.
 - `TextClock` and `AnalogClock` update themselves without waking the app. Glance has no equivalent, so embed them with `AndroidRemoteViews`. `TextClock` can also show the date.
+- Launchers ignore fonts bundled with an app, because they draw widgets in a restricted context. Only Android's own font families work, and manufacturers may change how those look. Preview and test widgets with `asLauncher()`, which has the same restrictions.
+- Tinting a shape that has no fill fills it, so outline drawables need a transparent fill.
 - Glance skips content whose inputs have not changed. Anything else a widget depends on, such as the system language, must be observable; see `SystemLocale`.
 - Glance's `actionStartActivity` adds a data URI, so implicit intents match no app. Use a `PendingIntent` on a RemoteViews view.
 - Glance alone brings in an old WorkManager that crashes minified builds, so keep the direct dependency. Always run a release build before calling something done.

@@ -14,17 +14,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -39,23 +37,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.lifecycle.lifecycleScope
 import io.github.hussainhacko_svg.tonal.R
-import io.github.hussainhacko_svg.tonal.design.WidgetPalette
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
-import io.github.hussainhacko_svg.tonal.design.WidgetTheme
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockReceiver
+import io.github.hussainhacko_svg.tonal.widgets.loadWidgetState
 import kotlinx.coroutines.launch
 
 /** Opened by the launcher to set up one placed digital clock. Nothing is stored until Save. */
@@ -81,9 +80,7 @@ class DigitalClockConfigActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             val size = manager.getAppWidgetSizes(glanceId).firstOrNull() ?: DpSize(180.dp, 180.dp)
-            val saved = DigitalClockOptions.from(
-                getAppWidgetState(this@DigitalClockConfigActivity, PreferencesGlanceStateDefinition, glanceId),
-            )
+            val saved = DigitalClockOptions.from(loadWidgetState(this@DigitalClockConfigActivity, glanceId))
             setContent {
                 TonalTheme {
                     DigitalClockConfigScreen(
@@ -111,16 +108,17 @@ class DigitalClockConfigActivity : ComponentActivity() {
 }
 
 private val OptionsSaver = listSaver<DigitalClockOptions, Any>(
-    save = { listOf(it.style.palette.name, it.style.theme.name, it.style.opacity, it.showDate) },
-    restore = {
-        DigitalClockOptions(
-            style = WidgetStyle(
-                palette = WidgetPalette.valueOf(it[0] as String),
-                theme = WidgetTheme.valueOf(it[1] as String),
-                requestedOpacity = it[2] as Int,
-            ),
-            showDate = it[3] as Boolean,
-        )
+    save = { options -> options.toPreferences().asMap().flatMap { (key, value) -> listOf(key.name, value) } },
+    restore = { saved ->
+        val preferences = mutablePreferencesOf()
+        saved.chunked(2).forEach { (name, value) ->
+            when (value) {
+                is String -> preferences[stringPreferencesKey(name as String)] = value
+                is Int -> preferences[intPreferencesKey(name as String)] = value
+                is Boolean -> preferences[booleanPreferencesKey(name as String)] = value
+            }
+        }
+        DigitalClockOptions.from(preferences)
     },
 )
 
@@ -164,27 +162,19 @@ private fun DigitalClockConfigScreen(
                 WidgetPreview(
                     widget = widget,
                     state = options.toPreferences(),
-                    size = DpSize(previewSize.width.coerceAtMost(300.dp), previewSize.height.coerceAtMost(200.dp)),
+                    size = DpSize(previewSize.width.coerceAtMost(300.dp), previewSize.height.coerceAtMost(180.dp)),
                 )
             }
             Column(
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                StyleOptions(options.style) { options = options.copy(style = it) }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .toggleable(options.showDate, role = Role.Switch) { options = options.copy(showDate = it) },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.option_show_date),
-                        modifier = Modifier.weight(1f).padding(end = 16.dp),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Switch(checked = options.showDate, onCheckedChange = null)
+                val setStyle = { style: WidgetStyle -> options = options.copy(style = style) }
+                StyleOptions(options.style, setStyle)
+                HorizontalDivider()
+                Column(Modifier.padding(horizontal = 16.dp)) {
+                    SwitchOption(R.string.option_show_date, options.showDate) { options = options.copy(showDate = it) }
+                    StyleActions(options.style, setStyle)
                 }
             }
         }

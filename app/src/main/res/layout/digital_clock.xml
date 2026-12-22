@@ -3,36 +3,18 @@
     android:id="@+id/clock_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
     android:orientation="vertical">
 
-    <TextClock
+    <!-- Each slot holds a styled_clock layout, whose text grows to fill it. -->
+    <FrameLayout
         android:id="@+id/clock_time"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:autoSizeMaxTextSize="200dp"
-        android:autoSizeMinTextSize="12dp"
-        android:autoSizeStepGranularity="1dp"
-        android:autoSizeTextType="uniform"
-        android:fontFamily="sans-serif-medium"
-        android:fontFeatureSettings="tnum"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:lineSpacingMultiplier="0.85"
-        android:maxLines="1" />
+        android:layout_weight="1" />
 
-    <TextClock
+    <FrameLayout
         android:id="@+id/clock_date"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/clock_date_height"
-        android:autoSizeMaxTextSize="18sp"
-        android:autoSizeMinTextSize="10dp"
-        android:autoSizeStepGranularity="1dp"
-        android:autoSizeTextType="uniform"
-        android:fontFamily="sans-serif-medium"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:maxLines="1" />
+        android:layout_height="@dimen/clock_date_height" />
 
 </LinearLayout>

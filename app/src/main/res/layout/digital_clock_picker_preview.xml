@@ -5,12 +5,11 @@
     android:layout_height="match_parent"
     android:gravity="center"
     android:orientation="vertical"
-    android:background="@drawable/widget_background"
-    android:backgroundTint="@color/wallpaper_primary_container"
+    android:background="@drawable/widget_picker_background"
     android:padding="@dimen/widget_padding">
 
     <TextClock
-        android:id="@+id/clock_time"
+        android:id="@+id/preview_time"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -23,13 +22,13 @@
         android:gravity="center"
         android:includeFontPadding="false"
         android:lineSpacingMultiplier="0.85"
-        android:maxLines="1"
-        android:format12Hour="h:mm"
-        android:format24Hour="HH:mm"
-        android:textColor="@color/wallpaper_primary_on_container" />
+        android:maxLines="2"
+        android:format12Hour="h\nmm"
+        android:format24Hour="HH\nmm"
+        android:textColor="@color/wallpaper_primary_10" />
 
     <TextClock
-        android:id="@+id/clock_date"
+        android:id="@+id/preview_date"
         android:layout_width="match_parent"
         android:layout_height="@dimen/clock_date_height"
         android:autoSizeMaxTextSize="18sp"
@@ -42,6 +41,6 @@
         android:maxLines="1"
         android:format12Hour="EEE, d MMM"
         android:format24Hour="EEE, d MMM"
-        android:textColor="@color/wallpaper_primary_on_container" />
+        android:textColor="@color/wallpaper_primary_10" />
 
 </LinearLayout>

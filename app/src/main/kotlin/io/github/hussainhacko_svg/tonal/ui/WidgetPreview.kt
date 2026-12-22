@@ -51,9 +51,15 @@ private class PreviewFrame(context: Context) : FrameLayout(context) {
         if (views == null || views === shown) return
         shown = views
         removeAllViews()
-        addView(views.apply(context, this))
+        addView(views.apply(context.asLauncher(), this))
     }
 
     // The preview is only for looking at, so taps must not open the clock app.
     override fun onInterceptTouchEvent(event: MotionEvent) = true
 }
+
+/**
+ * Launchers draw widgets in a restricted context, where some things that work in the app do not,
+ * such as bundled fonts. Drawing the same way here keeps previews and tests honest.
+ */
+internal fun Context.asLauncher(): Context = createPackageContext(packageName, Context.CONTEXT_RESTRICTED)
