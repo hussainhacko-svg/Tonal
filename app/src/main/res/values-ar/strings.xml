@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Needs review by a fluent speaker before release. -->
+<resources>
+    <string name="app_name">Tonal</string>
+    <string name="gallery_empty_title">لا توجد أدوات بعد</string>
+    <string name="gallery_empty_body">ستظهر الأدوات هنا عند إضافتها.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tonal</string>
+    <string name="gallery_empty_title">No widgets yet</string>
+    <string name="gallery_empty_body">Widgets will appear here as they are added.</string>
+</resources>
