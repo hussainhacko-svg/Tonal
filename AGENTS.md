@@ -8,14 +8,13 @@ Tonal is a free, open source Android app that gives people a small set of polish
 
 ## Status
 
-The project is public at https://github.com/hussainhacko-svg/Tonal. The digital clock was built 2026-12-22 and works on the Android 12 and 17 emulators. The shared style system followed on 2026-12-23. Still to check: TalkBack, and a real phone. Keep this section current.
+The project is public at https://github.com/hussainhacko-svg/Tonal. The digital clock was built 2026-12-22 and works on the Android 12 and 17 emulators. The shared style system followed on 2026-12-23. Still to check: a real phone. Keep this section current.
 
 The date widget is in progress on the `date-widget` branch. Its only own option is "Show weekday", and a tap opens the calendar. The device tests pass on the Android 12 (2026-12-24) and Android 17 (2026-12-23) emulators. Left to do, in order:
 
-1. Check TalkBack on Android 17, in English and Arabic: clock, date widget, gallery and configuration screens. The Android 12 emulator has no TalkBack. `adb shell input tap` bypasses TalkBack; `adb emu event mouse x y 0 1`, then `0 0`, does not.
-2. Look at the date widget on a home screen: every size, light and dark, and 200% font size.
-3. Check tapping, resizing, two copies with different options, midnight, time zone and language changes, a reboot and an app update.
-4. Test a release build, then update this section and `README.md`.
+1. Look at the date widget on a home screen: every size, light and dark, and 200% font size.
+2. Check tapping, resizing, two copies with different options, midnight, time zone and language changes, a reboot and an app update.
+3. Test a release build, then update this section and `README.md`.
 
 Next steps:
 
@@ -39,6 +38,7 @@ Do not change these without asking.
 | Styling | Every widget that can be styled shares the same style options (see below) |
 | Colors | A curated palette with many grades per color, not a free color picker |
 | New widgets | Each widget keeps its own style; one saved style is the default for new ones |
+| TalkBack | Not a feature: no special spoken text, no TalkBack checks |
 
 ## Version 1
 

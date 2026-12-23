@@ -25,7 +25,6 @@ import androidx.glance.currentState
 import androidx.glance.layout.fillMaxSize
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.design.WidgetSurface
-import io.github.hussainhacko_svg.tonal.design.setSpokenClock
 import io.github.hussainhacko_svg.tonal.design.setStyledClock
 import io.github.hussainhacko_svg.tonal.widgets.LocalizedWidgetReceiver
 import io.github.hussainhacko_svg.tonal.widgets.SystemLocale
@@ -98,10 +97,7 @@ private fun clockViews(
             format24 = if (isStacked) stacked(pattern24) else pattern24,
             lines = if (isStacked) 2 else 1,
         )
-        val showDate = tall && options.showDate
-        val spokenDate = if (showDate) ". " + DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM") else ""
-        setSpokenClock(pattern12 + spokenDate, pattern24 + spokenDate)
-        if (showDate) {
+        if (tall && options.showDate) {
             val datePattern = DateFormat.getBestDateTimePattern(locale, dateFields(wide))
             setStyledClock(context, R.id.clock_date, style, style.shownAccent, datePattern, datePattern)
             setViewVisibility(R.id.clock_date, View.VISIBLE)

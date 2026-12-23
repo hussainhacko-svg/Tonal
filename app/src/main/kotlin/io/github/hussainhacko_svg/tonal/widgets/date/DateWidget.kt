@@ -23,7 +23,6 @@ import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.design.WidgetColor
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.design.WidgetSurface
-import io.github.hussainhacko_svg.tonal.design.setSpokenClock
 import io.github.hussainhacko_svg.tonal.design.setStyledClock
 import io.github.hussainhacko_svg.tonal.widgets.LocalizedWidgetReceiver
 import io.github.hussainhacko_svg.tonal.widgets.SystemLocale
@@ -80,7 +79,4 @@ private fun dateViews(context: Context, style: WidgetStyle, lines: DateLines, lo
         setLine(R.id.date_top, style.shownAccent, lines.top)
         setLine(R.id.date_main, style.shownText, lines.main)
         setLine(R.id.date_bottom, style.shownAccent, lines.bottom)
-        // Always the full date, even when there is no room to show all of it.
-        val spoken = DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
-        setSpokenClock(spoken, spoken)
     }

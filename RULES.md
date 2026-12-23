@@ -53,14 +53,13 @@ These apply to every change. To make an exception, get the owner's agreement and
 - All visible text is in string resources, in English and Arabic. A fluent speaker reviews the Arabic before release.
 - Use start and end, never left and right. Do not mirror clocks.
 - Format times, dates, numbers and units for the user's locale, including the 12/24-hour setting.
-- Label meaningful icons for TalkBack and hide decorative ones.
 - Essential information stays readable at 200% font size.
 
 ## A widget is done when
 
 - [ ] It builds, its tests pass, and lint shows no new warnings.
 - [ ] Every size was checked in light and dark, and in English and Arabic.
-- [ ] It was checked with TalkBack and at 200% font size.
+- [ ] It was checked at 200% font size.
 - [ ] Loading, missing data and error states were seen working, where they apply.
 - [ ] It survives resizing, reconfiguring, removal, a reboot and an app update.
 - [ ] Two copies with different options work independently.
