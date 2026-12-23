@@ -1,6 +1,6 @@
 # Tonal
 
-Free, open source Material 3 home screen widgets for Android 12 and later. In early development: the digital clock is the first widget.
+Free, open source Material 3 home screen widgets for Android 12 and later. In early development: the digital clock and the date widget are ready to try, and more are planned.
 
 ## Build
 
