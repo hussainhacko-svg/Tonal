@@ -19,28 +19,24 @@ import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import androidx.glance.currentState
 import androidx.glance.layout.fillMaxSize
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.design.WidgetSurface
+import io.github.hussainhacko_svg.tonal.design.setSpokenClock
 import io.github.hussainhacko_svg.tonal.design.setStyledClock
+import io.github.hussainhacko_svg.tonal.widgets.LocalizedWidgetReceiver
 import io.github.hussainhacko_svg.tonal.widgets.SystemLocale
 import io.github.hussainhacko_svg.tonal.widgets.loadWidgetState
 import java.util.Locale
 
-private val WIDE = 200.dp
+internal val WIDE = 200.dp
 private val TALL = 120.dp
 
-class DigitalClockReceiver : GlanceAppWidgetReceiver() {
+class DigitalClockReceiver : LocalizedWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = DigitalClock()
-
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_LOCALE_CHANGED) SystemLocale.refresh()
-        super.onReceive(context, intent)
-    }
 }
 
 class DigitalClock : GlanceAppWidget() {
@@ -102,8 +98,11 @@ private fun clockViews(
             format24 = if (isStacked) stacked(pattern24) else pattern24,
             lines = if (isStacked) 2 else 1,
         )
-        if (tall && options.showDate) {
-            val datePattern = DateFormat.getBestDateTimePattern(locale, if (wide) "EEEEdMMMM" else "EEEdMMM")
+        val showDate = tall && options.showDate
+        val spokenDate = if (showDate) ". " + DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM") else ""
+        setSpokenClock(pattern12 + spokenDate, pattern24 + spokenDate)
+        if (showDate) {
+            val datePattern = DateFormat.getBestDateTimePattern(locale, dateFields(wide))
             setStyledClock(context, R.id.clock_date, style, style.shownAccent, datePattern, datePattern)
             setViewVisibility(R.id.clock_date, View.VISIBLE)
         } else {
@@ -111,6 +110,8 @@ private fun clockViews(
         }
     }
 }
+
+internal fun dateFields(wide: Boolean) = if (wide) "EEEEdMMMM" else "EEEdMMM"
 
 private fun withSmallDayPeriod(pattern: String): CharSequence = SpannableString(pattern).apply {
     dayPeriodIndices(pattern).forEach {

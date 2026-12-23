@@ -10,6 +10,9 @@
     <string name="option_show_date">Show date when there is space</string>
     <string name="digital_clock_name">Digital clock</string>
     <string name="digital_clock_description">The time, with the date when there is space</string>
+    <string name="date_name">Date</string>
+    <string name="date_description">The weekday, day and month</string>
+    <string name="option_show_weekday">Show weekday</string>
     <string name="tab_background">Background</string>
     <string name="tab_text">Text</string>
     <string name="tab_shape">Shape</string>

@@ -1,5 +1,6 @@
 package io.github.hussainhacko_svg.tonal.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,13 +28,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.Preferences
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.design.DefaultStyle
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockReceiver
+import io.github.hussainhacko_svg.tonal.widgets.date.DateWidget
+import io.github.hussainhacko_svg.tonal.widgets.date.DateWidgetOptions
+import io.github.hussainhacko_svg.tonal.widgets.date.DateWidgetReceiver
 import kotlinx.coroutines.launch
 
 /** Home screen of the app. Lists the available widgets. */
@@ -52,19 +59,40 @@ fun GalleryScreen(modifier: Modifier = Modifier) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            DigitalClockCard()
+            WidgetCard(
+                widget = remember { DigitalClock() },
+                receiver = DigitalClockReceiver::class.java,
+                name = R.string.digital_clock_name,
+                description = R.string.digital_clock_description,
+                previewSize = DpSize(260.dp, 130.dp),
+                newWidget = { DigitalClockOptions(it).toPreferences() },
+            )
+            WidgetCard(
+                widget = remember { DateWidget() },
+                receiver = DateWidgetReceiver::class.java,
+                name = R.string.date_name,
+                description = R.string.date_description,
+                previewSize = DpSize(150.dp, 150.dp),
+                newWidget = { DateWidgetOptions(it).toPreferences() },
+            )
         }
     }
 }
 
 @Composable
-private fun DigitalClockCard() {
+private fun WidgetCard(
+    widget: GlanceAppWidget,
+    receiver: Class<out GlanceAppWidgetReceiver>,
+    @StringRes name: Int,
+    @StringRes description: Int,
+    previewSize: DpSize,
+    newWidget: (WidgetStyle) -> Preferences,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val widget = remember { DigitalClock() }
     // Shows what a newly added widget will look like.
     val style by remember { DefaultStyle.flow(context) }.collectAsState(WidgetStyle())
-    val state = remember(style) { DigitalClockOptions(style).toPreferences() }
+    val state = remember(style) { newWidget(style) }
     var unsupported by remember { mutableStateOf(false) }
 
     Card(Modifier.fillMaxWidth()) {
@@ -75,16 +103,15 @@ private fun DigitalClockCard() {
             WidgetPreview(
                 widget = widget,
                 state = state,
-                size = DpSize(260.dp, 130.dp),
+                size = previewSize,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp),
             )
-            Text(stringResource(R.string.digital_clock_name), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.digital_clock_description), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(name), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(description), style = MaterialTheme.typography.bodyMedium)
             Button(
                 onClick = {
                     scope.launch {
-                        unsupported = !GlanceAppWidgetManager(context)
-                            .requestPinGlanceAppWidget(DigitalClockReceiver::class.java)
+                        unsupported = !GlanceAppWidgetManager(context).requestPinGlanceAppWidget(receiver)
                     }
                 },
             ) {

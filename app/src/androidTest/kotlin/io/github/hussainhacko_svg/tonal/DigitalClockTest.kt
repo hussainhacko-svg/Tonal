@@ -1,57 +1,50 @@
 package io.github.hussainhacko_svg.tonal
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.view.View
-import android.widget.FrameLayout
 import android.widget.TextClock
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.glance.appwidget.compose
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import io.github.hussainhacko_svg.tonal.design.GradientDirection
-import io.github.hussainhacko_svg.tonal.design.WidgetAlignment
 import io.github.hussainhacko_svg.tonal.design.WidgetBorder
 import io.github.hussainhacko_svg.tonal.design.WidgetCorners
 import io.github.hussainhacko_svg.tonal.design.WidgetFont
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
-import io.github.hussainhacko_svg.tonal.ui.asLauncher
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockOptions
-import kotlinx.coroutines.runBlocking
+import io.github.hussainhacko_svg.tonal.widgets.clock.WIDE
+import io.github.hussainhacko_svg.tonal.widgets.clock.dateFields
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class DigitalClockTest {
-    private val context = ApplicationProvider.getApplicationContext<Context>()
-
     /** Also proves that this Android version accepts every styling call. */
     @Test
     fun textFitsAtEverySizeInEveryStyle() {
-        val styles = WidgetFont.entries.map { WidgetStyle(font = it) } +
-            WidgetFont.entries.map { WidgetStyle(font = it, textSize = WidgetStyle.MIN_TEXT_SIZE) } +
-            WidgetCorners.entries.map { WidgetStyle(corners = it, border = WidgetBorder.Thick) } +
-            WidgetAlignment.entries.map { WidgetStyle(alignment = it, gradient = GradientDirection.Diagonal, opacity = 0) }
-        for (style in styles) {
-            for (size in SIZES) {
-                val root = render(size, DigitalClockOptions(style))
-                for (slot in listOf(R.id.clock_time, R.id.clock_date)) {
-                    val clock = root.findViewById<View>(slot).findViewById<TextClock>(R.id.styled_text) ?: continue
-                    val layout = clock.layout
-                    val case = "$size $style"
-                    assertTrue("$case too tall: ${layout.height} > ${clock.height}", layout.height <= clock.height)
-                    assertTrue("$case too wide", (0 until layout.lineCount).all { layout.getLineWidth(it) <= clock.width })
-                    assertEquals("$case cut off", clock.text.length, layout.getLineEnd(layout.lineCount - 1))
-                }
-            }
+        val problems = problemsInEveryStyle(::DigitalClock, DigitalClockOptions(), SIZES) { root, size ->
+            val time = listOfNotNull(root.clockIn(R.id.clock_time)!!.clipping())
+            val hasDate = root.findViewById<View>(R.id.clock_date).visibility == View.VISIBLE
+            time + if (hasDate) root.dateClipping(R.id.clock_date, dateFields(size.width >= WIDE)) else emptyList()
+        }
+        assertTrue(problems.take(20).joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test
+    fun talkBackReadsTheWholeTime() {
+        for (size in SIZES) {
+            val root = render(size, DigitalClockOptions())
+            val spoken = root.findViewById<TextClock>(R.id.spoken_text)
+            assertTrue("AM/PM missing at $size", 'a' in spoken.format12Hour.toString())
+            val hasDate = root.findViewById<View>(R.id.clock_date).visibility == View.VISIBLE
+            assertEquals("date at $size", hasDate, "EEEE" in spoken.format24Hour.toString())
+            assertFalse("visible text read too", root.clockIn(R.id.clock_time)!!.isImportantForAccessibility)
         }
     }
 
@@ -98,23 +91,7 @@ class DigitalClockTest {
     private fun dateVisibility(size: DpSize, showDate: Boolean) =
         render(size, DigitalClockOptions(showDate = showDate)).findViewById<View>(R.id.clock_date).visibility
 
-    private fun render(size: DpSize, options: DigitalClockOptions): View {
-        val views = runBlocking { DigitalClock().compose(context, size = size, state = options.toPreferences()) }
-        lateinit var root: FrameLayout
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            val density = context.resources.displayMetrics.density
-            val width = (size.width.value * density).toInt()
-            val height = (size.height.value * density).toInt()
-            root = FrameLayout(context)
-            root.addView(views.apply(context.asLauncher(), root))
-            root.measure(
-                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
-            )
-            root.layout(0, 0, width, height)
-        }
-        return root
-    }
+    private fun render(size: DpSize, options: DigitalClockOptions) = render(DigitalClock(), options, size)
 
     private companion object {
         val SIZES = listOf(
