@@ -1,14 +1,12 @@
 package io.github.hussainhacko_svg.tonal
 
 import android.view.View
-import android.widget.TextClock
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.hussainhacko_svg.tonal.widgets.date.DateWidget
 import io.github.hussainhacko_svg.tonal.widgets.date.DateWidgetOptions
 import io.github.hussainhacko_svg.tonal.widgets.date.dateLines
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,16 +29,6 @@ class DateWidgetTest {
                 .flatMap { (slot, fields) -> root.dateClipping(slot, fields!!) }
         }
         assertTrue(problems.take(20).joinToString("\n"), problems.isEmpty())
-    }
-
-    @Test
-    fun talkBackReadsTheFullDateOnce() {
-        for (size in SIZES) {
-            val root = render(DateWidget(), DateWidgetOptions(showWeekday = false), size)
-            val spoken = root.findViewById<TextClock>(R.id.spoken_text).format12Hour.toString()
-            assertTrue("$size reads $spoken", "EEEE" in spoken && "MMMM" in spoken && 'd' in spoken)
-            assertFalse("visible text read too", root.clockIn(R.id.date_main)!!.isImportantForAccessibility)
-        }
     }
 
     private companion object {

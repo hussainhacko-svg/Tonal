@@ -18,7 +18,6 @@ import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.WIDE
 import io.github.hussainhacko_svg.tonal.widgets.clock.dateFields
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,18 +33,6 @@ class DigitalClockTest {
             time + if (hasDate) root.dateClipping(R.id.clock_date, dateFields(size.width >= WIDE)) else emptyList()
         }
         assertTrue(problems.take(20).joinToString("\n"), problems.isEmpty())
-    }
-
-    @Test
-    fun talkBackReadsTheWholeTime() {
-        for (size in SIZES) {
-            val root = render(size, DigitalClockOptions())
-            val spoken = root.findViewById<TextClock>(R.id.spoken_text)
-            assertTrue("AM/PM missing at $size", 'a' in spoken.format12Hour.toString())
-            val hasDate = root.findViewById<View>(R.id.clock_date).visibility == View.VISIBLE
-            assertEquals("date at $size", hasDate, "EEEE" in spoken.format24Hour.toString())
-            assertFalse("visible text read too", root.clockIn(R.id.clock_time)!!.isImportantForAccessibility)
-        }
     }
 
     @Test

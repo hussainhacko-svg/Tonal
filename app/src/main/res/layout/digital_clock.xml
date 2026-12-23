@@ -1,28 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/clock_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
-    <include layout="@layout/spoken_text" />
-
-    <LinearLayout
+    <!-- Each slot holds a styled_clock layout, whose text grows to fill it. -->
+    <FrameLayout
+        android:id="@+id/clock_time"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="noHideDescendants"
-        android:orientation="vertical">
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
-        <!-- Each slot holds a styled_clock layout, whose text grows to fill it. -->
-        <FrameLayout
-            android:id="@+id/clock_time"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
+    <FrameLayout
+        android:id="@+id/clock_date"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/clock_date_height" />
 
-        <FrameLayout
-            android:id="@+id/clock_date"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/clock_date_height" />
-    </LinearLayout>
-
-</FrameLayout>
+</LinearLayout>

@@ -30,15 +30,6 @@ fun RemoteViews.setStyledClock(
     addView(slot, clock)
 }
 
-/**
- * Sets what TalkBack reads for the whole widget. Needs a spoken_text layout in the widget, with the
- * visible text hidden from accessibility.
- */
-fun RemoteViews.setSpokenClock(format12: String, format24: String) {
-    setCharSequence(R.id.spoken_text, "setFormat12Hour", format12)
-    setCharSequence(R.id.spoken_text, "setFormat24Hour", format24)
-}
-
 private val WidgetStyle.gravity: Int
     get() = Gravity.CENTER_VERTICAL or when (alignment) {
         WidgetAlignment.Start -> Gravity.START
