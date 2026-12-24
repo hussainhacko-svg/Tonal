@@ -10,7 +10,7 @@ Tonal is a free, open source Android app that gives people a small set of polish
 
 The project is public at https://github.com/hussainhacko-svg/Tonal. Keep this section current.
 
-All six version 1 widgets, the gallery and the settings were built by 2026-12-24. On the Android 12 emulator (Arabic) and the Android 17 emulator (English), in Pixel Launcher, a minified release build passed: adding, configuring, two copies with different options, reboot, app update, removal, offline weather, city search and approximate location. Resizing the new widgets by hand was tried only for the battery widget on Android 12; the device tests cover the other sizes.
+All six version 1 widgets, the gallery and the settings were built by 2026-12-24. On the Android 12 emulator (Arabic) and the Android 17 emulator (English), in Pixel Launcher, a minified release build passed: adding, configuring, two copies with different options, reboot, app update, removal, offline weather, city search and approximate location. Taps open the right apps, and the app's own language can be switched on Android 17. Resizing the new widgets by hand was tried only for the battery widget on Android 12; the device tests cover the other sizes. After the reboot, Android 12 showed every widget correctly by itself. On Android 17 the overloaded emulator's launcher stopped responding, so there the widgets were only checked after opening the app.
 
 Next steps:
 
