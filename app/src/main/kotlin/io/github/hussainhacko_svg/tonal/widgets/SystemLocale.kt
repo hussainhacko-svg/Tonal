@@ -16,7 +16,7 @@ import java.util.Locale
  */
 object SystemLocale {
     var current: Locale by mutableStateOf(read())
-        private set
+        internal set
 
     fun refresh() {
         current = read()

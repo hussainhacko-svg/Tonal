@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One layout per font, because a widget's font cannot be changed
+     from code. Launchers ignore fonts bundled with the app, so these are Android's own.
+     Some letters, such as a final Arabic reh, reach past the edge of their line. The transparent
+     shadow makes Android draw them into the padding instead of cutting them off. With
+     useBoundsForWidth, auto-sized Arabic words can wrap onto a line that is not shown. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/styled_text"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:autoSizeMaxTextSize="200dp"
+    android:autoSizeMinTextSize="8dp"
+    android:autoSizeStepGranularity="1dp"
+    android:autoSizeTextType="uniform"
+    android:ellipsize="end"
+    android:fontFamily="monospace"
+    android:fontFeatureSettings="tnum"
+    android:includeFontPadding="false"
+    android:lineSpacingMultiplier="0.85"
+    android:maxLines="1"
+    android:paddingHorizontal="@dimen/letter_overhang"
+    android:shadowColor="@android:color/transparent"
+    android:shadowRadius="8"
+    android:useBoundsForWidth="false"
+    tools:targetApi="35" />

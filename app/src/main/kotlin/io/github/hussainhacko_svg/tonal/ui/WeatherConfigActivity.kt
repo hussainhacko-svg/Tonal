@@ -1,0 +1,75 @@
+package io.github.hussainhacko_svg.tonal.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.datastore.preferences.core.Preferences
+import io.github.hussainhacko_svg.tonal.R
+import io.github.hussainhacko_svg.tonal.data.WeatherStore
+import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherOptions
+import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherReceiver
+import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherWidget
+import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastContent
+import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastOptions
+import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastReceiver
+import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastWidget
+import io.github.hussainhacko_svg.tonal.widgets.weather.TemperatureUnit
+import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherOptions
+import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherWidget
+import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherWidgetReceiver
+import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherWork
+import io.github.hussainhacko_svg.tonal.widgets.weather.refreshWeatherNow
+import kotlinx.coroutines.flow.flowOf
+
+/** The place and unit, which both weather widgets ask for. */
+abstract class WeatherConfigActivity<T : WeatherOptions<T>>(
+    widget: WeatherWidget<T>,
+    receiver: Class<out WeatherWidgetReceiver>,
+    @StringRes title: Int,
+    readOptions: (Preferences) -> T,
+) : WidgetConfigActivity<T>(widget, receiver, title, readOptions) {
+    @Composable
+    override fun OwnOptions(options: T, onChange: (T) -> Unit) {
+        PlaceOption(options.place) { onChange(options.withPlace(it)) }
+        ChoiceOption(R.string.option_unit, TemperatureUnit.entries, options.unit, { it.label }) {
+            onChange(options.withUnit(it))
+        }
+    }
+
+    /** The preview shows the real weather as soon as it is there. */
+    @Composable
+    override fun previewKey(options: T): Any? {
+        val place = options.place
+        val record by remember(place) { place?.let(WeatherStore(this)::record) ?: flowOf(null) }.collectAsState(null)
+        return record
+    }
+
+    override fun onSaved() {
+        WeatherWork.sync(this)
+        refreshWeatherNow(this)
+    }
+}
+
+class CurrentWeatherConfigActivity : WeatherConfigActivity<CurrentWeatherOptions>(
+    widget = CurrentWeatherWidget(),
+    receiver = CurrentWeatherReceiver::class.java,
+    title = R.string.current_weather_name,
+    readOptions = CurrentWeatherOptions::from,
+)
+
+class ForecastConfigActivity : WeatherConfigActivity<ForecastOptions>(
+    widget = ForecastWidget(),
+    receiver = ForecastReceiver::class.java,
+    title = R.string.forecast_name,
+    readOptions = ForecastOptions::from,
+) {
+    @Composable
+    override fun OwnOptions(options: ForecastOptions, onChange: (ForecastOptions) -> Unit) {
+        super.OwnOptions(options, onChange)
+        ChoiceOption(R.string.option_forecast, ForecastContent.entries, options.content, { it.label }) {
+            onChange(options.copy(content = it))
+        }
+    }
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn for Tonal. Tinted when drawn. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillAlpha="0.55"
+        android:fillColor="@android:color/white"
+        android:pathData="M12,8a4,4 0,1 1,8 0a4,4 0,1 1,-8 0zM21.7,8.7L23.2,8.7A0.7,0.7 0,0 0,23.2 7.3L21.7,7.3A0.7,0.7 0,0 0,21.7 8.7zM19.54,12.53L20.6,13.59A0.7,0.7 0,0 0,21.59 12.6L20.53,11.54A0.7,0.7 0,0 0,19.54 12.53zM15.3,13.7L15.3,15.2A0.7,0.7 0,0 0,16.7 15.2L16.7,13.7A0.7,0.7 0,0 0,15.3 13.7zM11.47,11.54L10.41,12.6A0.7,0.7 0,0 0,11.4 13.59L12.46,12.53A0.7,0.7 0,0 0,11.47 11.54zM10.3,7.3L8.8,7.3A0.7,0.7 0,0 0,8.8 8.7L10.3,8.7A0.7,0.7 0,0 0,10.3 7.3zM12.46,3.47L11.4,2.41A0.7,0.7 0,0 0,10.41 3.4L11.47,4.46A0.7,0.7 0,0 0,12.46 3.47zM16.7,2.3L16.7,0.8A0.7,0.7 0,0 0,15.3 0.8L15.3,2.3A0.7,0.7 0,0 0,16.7 2.3zM20.53,4.46L21.59,3.4A0.7,0.7 0,0 0,20.6 2.41L19.54,3.47A0.7,0.7 0,0 0,20.53 4.46z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M6.3,19.36A4.3,4.3 0,0 1,5.78 10.79A5.59,5.59 0,0 1,16.36 12.05A3.66,3.66 0,0 1,15.76 19.36z" />
+</vector>

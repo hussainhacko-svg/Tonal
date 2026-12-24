@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown in the launcher's widget picker. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_picker_background"
+    android:padding="@dimen/widget_padding">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/clock_face_cookie"
+        android:tint="@color/wallpaper_primary_99" />
+
+    <AnalogClock
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:dial="@drawable/clock_dial_dots"
+        android:dialTint="@color/wallpaper_primary_10"
+        android:hand_hour="@drawable/clock_hand_hour"
+        android:hand_hourTint="@color/wallpaper_primary_10"
+        android:hand_minute="@drawable/clock_hand_minute"
+        android:hand_minuteTint="@color/wallpaper_primary_10" />
+
+</FrameLayout>

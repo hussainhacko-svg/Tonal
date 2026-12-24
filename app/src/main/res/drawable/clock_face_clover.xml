@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clock face. Tinted when drawn. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="400dp"
+    android:height="400dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100"
+    tools:ignore="VectorRaster">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M50,3.5C56.09,3.5 62.62,1.11 70.61,0.25C78.59,-0.6 87.6,1.07 93.27,6.73C98.93,12.4 100.6,21.41 99.75,29.39C98.89,37.38 96.5,43.91 96.5,50C96.5,56.09 98.89,62.62 99.75,70.61C100.6,78.59 98.93,87.6 93.27,93.27C87.6,98.93 78.59,100.6 70.61,99.75C62.62,98.89 56.09,96.5 50,96.5C43.91,96.5 37.38,98.89 29.39,99.75C21.41,100.6 12.4,98.93 6.73,93.27C1.07,87.6 -0.6,78.59 0.25,70.61C1.11,62.62 3.5,56.09 3.5,50C3.5,43.91 1.11,37.38 0.25,29.39C-0.6,21.41 1.07,12.4 6.73,6.73C12.4,1.07 21.41,-0.6 29.39,0.25C37.38,1.11 43.91,3.5 50,3.5z" />
+</vector>

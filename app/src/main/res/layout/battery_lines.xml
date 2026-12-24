@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/battery_lines"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical">
+
+    <!-- Each slot holds a styled_text layout, whose text grows to fill it. -->
+    <FrameLayout
+        android:id="@+id/battery_percent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="2" />
+
+    <!-- Never saved: a launcher would restore an outdated level. -->
+    <ProgressBar
+        android:id="@+id/battery_progress"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/battery_bar_height"
+        android:layout_marginVertical="4dp"
+        android:max="100"
+        android:maxHeight="@dimen/battery_bar_height"
+        android:minHeight="@dimen/battery_bar_height"
+        android:mirrorForRtl="true"
+        android:progressDrawable="@drawable/battery_bar"
+        android:saveEnabled="false" />
+
+    <FrameLayout
+        android:id="@+id/battery_status"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>

@@ -1,6 +1,7 @@
 package io.github.hussainhacko_svg.tonal.design
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.widget.RemoteViews
 import androidx.annotation.ColorRes
 import androidx.annotation.IdRes
@@ -77,6 +78,23 @@ data class WidgetColor(val family: ColorFamily, val grade: Int) {
         }
     }
 
+    /** Like [applyTo], for methods that take a ColorStateList, such as tints. */
+    fun applyTintTo(views: RemoteViews, @IdRes viewId: Int, method: String, adaptsToDark: Boolean) {
+        when (val wallpaper = family.wallpaper) {
+            null -> views.setColorStateList(
+                viewId,
+                method,
+                ColorStateList.valueOf(toArgb(grade)),
+                ColorStateList.valueOf(toArgb(if (adaptsToDark) darkGrade(grade) else grade)),
+            )
+            else -> views.setColorStateList(
+                viewId,
+                method,
+                (if (adaptsToDark) wallpaper.adaptive else wallpaper.fixed)[GRADES.indexOf(grade)],
+            )
+        }
+    }
+
     /** The color as shown in light mode. */
     fun toArgb(context: Context): Int =
         family.wallpaper?.let { context.getColor(it.fixed[GRADES.indexOf(grade)]) } ?: toArgb(grade)
@@ -89,7 +107,7 @@ data class WidgetColor(val family: ColorFamily, val grade: Int) {
         /** From lightest to darkest. 50 is missing because no text is readable enough on it. */
         val GRADES = listOf(99, 95, 90, 80, 70, 60, 40, 30, 20, 10)
 
-        private const val READABLE = 4.5
+        const val READABLE = 4.5
 
         fun parse(text: String?): WidgetColor? {
             val (name, grade) = text?.split(':')?.takeIf { it.size == 2 } ?: return null

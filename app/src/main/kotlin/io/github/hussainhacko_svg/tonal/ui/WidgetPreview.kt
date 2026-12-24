@@ -24,13 +24,22 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.compose
 import io.github.hussainhacko_svg.tonal.R
 
-/** Draws the real widget, so that a preview cannot differ from what the launcher shows. */
+/**
+ * Draws the real widget, so that a preview cannot differ from what the launcher shows. A new [key]
+ * draws it again, for widgets that show more than their [state].
+ */
 @Composable
-fun WidgetPreview(widget: GlanceAppWidget, state: Preferences, size: DpSize, modifier: Modifier = Modifier) {
+fun WidgetPreview(
+    widget: GlanceAppWidget,
+    state: Preferences,
+    size: DpSize,
+    modifier: Modifier = Modifier,
+    key: Any? = null,
+) {
     val context = LocalContext.current
     val description = stringResource(R.string.widget_preview)
     var views by remember { mutableStateOf<RemoteViews?>(null) }
-    LaunchedEffect(widget, state, size) {
+    LaunchedEffect(widget, state, size, key) {
         views = widget.compose(context, size = size, state = state)
     }
     AndroidView(

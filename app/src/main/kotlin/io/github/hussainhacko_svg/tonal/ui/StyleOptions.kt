@@ -120,21 +120,28 @@ private fun ShapeOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
 
 /** Buttons to reuse this style for new widgets, or to go back to the original one. */
 @Composable
-fun StyleActions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit, modifier: Modifier = Modifier) {
+fun StyleActions(
+    style: WidgetStyle,
+    onChange: (WidgetStyle) -> Unit,
+    modifier: Modifier = Modifier,
+    canReuse: Boolean = true,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var saved by remember { mutableStateOf<WidgetStyle?>(null) }
     Column(modifier.fillMaxWidth()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-                onClick = {
-                    scope.launch {
-                        DefaultStyle.save(context, style)
-                        saved = style
-                    }
-                },
-            ) {
-                Text(stringResource(R.string.use_for_new))
+            if (canReuse) {
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            DefaultStyle.save(context, style)
+                            saved = style
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.use_for_new))
+                }
             }
             TextButton(onClick = { onChange(WidgetStyle()) }) { Text(stringResource(R.string.reset_style)) }
         }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large, because AnalogClock shrinks its drawings to fit but never enlarges them. Tinted when drawn. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="400dp"
+    android:height="400dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100"
+    tools:ignore="VectorRaster">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M47.4,12a2.6,2.6 0,1 1,5.2 0a2.6,2.6 0,1 1,-5.2 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M67.6,17.09a1.4,1.4 0,1 1,2.8 0a1.4,1.4 0,1 1,-2.8 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M81.51,31a1.4,1.4 0,1 1,2.8 0a1.4,1.4 0,1 1,-2.8 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M85.4,50a2.6,2.6 0,1 1,5.2 0a2.6,2.6 0,1 1,-5.2 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M81.51,69a1.4,1.4 0,1 1,2.8 0a1.4,1.4 0,1 1,-2.8 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M67.6,82.91a1.4,1.4 0,1 1,2.8 0a1.4,1.4 0,1 1,-2.8 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M47.4,88a2.6,2.6 0,1 1,5.2 0a2.6,2.6 0,1 1,-5.2 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M29.6,82.91a1.4,1.4 0,1 1,2.8 0a1.4,1.4 0,1 1,-2.8 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M15.69,69a1.4,1.4 0,1 1,2.8 0a1.4,1.4 0,1 1,-2.8 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M9.4,50a2.6,2.6 0,1 1,5.2 0a2.6,2.6 0,1 1,-5.2 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M15.69,31a1.4,1.4 0,1 1,2.8 0a1.4,1.4 0,1 1,-2.8 0z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M29.6,17.09a1.4,1.4 0,1 1,2.8 0a1.4,1.4 0,1 1,-2.8 0z" />
+</vector>

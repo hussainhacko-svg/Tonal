@@ -3,6 +3,7 @@
     <dimen name="widget_padding">12dp</dimen>
     <!-- In sp so that the date gets more room at large font sizes. -->
     <dimen name="clock_date_height">24sp</dimen>
+    <dimen name="battery_bar_height">10dp</dimen>
     <dimen name="letter_overhang">2dp</dimen>
 
     <dimen name="corner_square">0dp</dimen>

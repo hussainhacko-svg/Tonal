@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn for Tonal. Tinted when drawn. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M7.4,15.12A4.6,4.6 0,0 1,6.85 5.96A5.98,5.98 0,0 1,18.16 7.3A3.92,3.92 0,0 1,17.52 15.12z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M9.02,18.26L7.62,21.46A0.85,0.85 0,0 0,9.18 22.14L10.58,18.94A0.85,0.85 0,0 0,9.02 18.26zM14.62,18.26L13.22,21.46A0.85,0.85 0,0 0,14.78 22.14L16.18,18.94A0.85,0.85 0,0 0,14.62 18.26z" />
+</vector>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Always left to right, because clocks are not mirrored. Weights place the numbers, because the
+     dial can have any size, and launchers do not allow Space, so empty layouts fill the gaps. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/analog_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr"
+    tools:ignore="NestedWeights,UselessLeaf">
+
+    <ImageView
+        android:id="@+id/analog_face"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter" />
+
+    <!-- Each number slot holds a styled_text layout, whose text grows to fill it. -->
+    <LinearLayout
+        android:id="@+id/analog_numbers"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:weightSum="100">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="7" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="17"
+            android:baselineAligned="false"
+            android:gravity="center_horizontal"
+            android:weightSum="100">
+
+            <FrameLayout
+                android:id="@+id/analog_12"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="26" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="17.5" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="17"
+            android:baselineAligned="false"
+            android:weightSum="100">
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="6" />
+
+            <FrameLayout
+                android:id="@+id/analog_9"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="18" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="52" />
+
+            <FrameLayout
+                android:id="@+id/analog_3"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="18" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="17.5" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="17"
+            android:baselineAligned="false"
+            android:gravity="center_horizontal"
+            android:weightSum="100">
+
+            <FrameLayout
+                android:id="@+id/analog_6"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="26" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Holds an analog_hands layout. -->
+    <FrameLayout
+        android:id="@+id/analog_hands"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</FrameLayout>

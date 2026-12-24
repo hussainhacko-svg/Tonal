@@ -8,14 +8,17 @@ Tonal is a free, open source Android app that gives people a small set of polish
 
 ## Status
 
-The project is public at https://github.com/hussainhacko-svg/Tonal. The digital clock was built 2026-12-22 and works on the Android 12 and 17 emulators. The shared style system followed on 2026-12-23. Still to check: a real phone. Keep this section current.
+The project is public at https://github.com/hussainhacko-svg/Tonal. Keep this section current.
 
-The date widget was finished 2026-12-24. Its only own option is "Show weekday", and a tap opens the calendar. On the Android 12 and 17 emulators, in Pixel Launcher, it passed the device tests, the home screen check (sizes, light and dark, English and Arabic, 200% font size), the behavior checks and a try of the release build. Its text fills the space it has, so it does not grow with the font size setting.
+All six version 1 widgets, the gallery and the settings were built by 2026-12-24. On the Android 12 emulator (Arabic) and the Android 17 emulator (English), in Pixel Launcher, a minified release build passed: adding, configuring, two copies with different options, reboot, app update, removal, offline weather, city search and approximate location. Taps open the right apps, and the app's own language can be switched on Android 17. Resizing the new widgets by hand was tried only for the battery widget on Android 12; the device tests cover the other sizes. After the reboot, Android 12 showed every widget correctly by itself. On Android 17 the overloaded emulator's launcher stopped responding, so there the widgets were only checked after opening the app.
+
+The first beta is `0.1.0-beta.1` (version code 1), published as a GitHub pre-release. Every new release needs a higher version code and the same signing key.
 
 Next steps:
 
-1. Build the analog clock, battery, current weather and forecast widgets, in that order, following the digital clock's pattern.
-2. Finish the gallery and settings, then prepare the release.
+1. Settle the owner's decisions in [RELEASING.md](RELEASING.md).
+2. Test on a real phone and in launchers other than Pixel Launcher, and have the Arabic reviewed.
+3. Add store screenshots, then release.
 
 ## Owner's decisions
 
@@ -83,7 +86,12 @@ Chosen by the agent, not the owner. They can change for a good reason; tell the 
 - Glance alone brings in an old WorkManager that crashes minified builds, so keep the direct dependency. Always run a release build before calling something done.
 - WorkManager adds four install-time permissions, none of which prompt the user: wake lock, network state, start at boot and foreground service.
 - Periodic work runs at most every 15 minutes, and often later. The battery level will lag.
-- Android's docs disagree on whether a manifest receiver gets `ACTION_POWER_CONNECTED` and `ACTION_POWER_DISCONNECTED`: the battery guide says to use one, but the list of exempt broadcasts omits them. Test on a device before relying on it.
+- A manifest receiver does not get `ACTION_POWER_CONNECTED` or `ACTION_POWER_DISCONNECTED` (tested on Android 12 and 17). Instead, work that requires charging updates the battery widget. Android starts it once it considers the phone to be charging, which can take a while after plugging in. Nothing similar exists for unplugging, which shows at the next 15-minute update.
+- Launchers cannot inflate `Space` in a RemoteViews layout. Use an empty `FrameLayout`.
+- Launchers save and restore the state of widget views. A `ProgressBar` needs `saveEnabled="false"`, or an old level replaces the current one.
+- `AnalogClock` shrinks its drawings to fit but never enlarges them, so the clock drawings are large.
+- Glance composes with the application context, so the app's own words follow the app's language, not the launcher's. See `AppLocale`.
+- Glance stores the class names of placed widgets, so `proguard-rules.pro` keeps them the same between releases.
 - Launchers differ in grid size, padding and corner radius, so a cell has no fixed dp size.
 - F-Droid accepts only open source dependencies, so location comes from the platform `LocationManager`.
 
@@ -101,9 +109,9 @@ Emulators: `Tonal_API_31` (Android 12) and `Medium_Phone_API_37.0` (Android 17).
 
 ## Open questions
 
-Settle these before the first public release:
+Settle these before the first public release. [RELEASING.md](RELEASING.md) has the findings and a recommendation for each.
 
 - **Name:** "Tonal" is also a fitness brand, and nobody has checked whether it is free to use. The app ID contains it.
-- **Signing:** if GitHub and F-Droid builds are signed with different keys, users cannot update from one to the other. Reproducible builds may solve this.
-- **Developer verification:** check what Google requires for apps installed from outside Google Play.
+- **Signing:** GitHub and F-Droid builds need the same key, or users cannot update from one to the other.
+- **Developer verification:** not needed for GitHub or F-Droid yet, but Google plans to extend it worldwide from 2027.
 - **Testers:** which real phones and launchers are available, and who will review the Arabic.
