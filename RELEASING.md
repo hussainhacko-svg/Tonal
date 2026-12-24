@@ -3,7 +3,7 @@
 ## Decisions for the owner
 
 1. **Name.** "Tonal" is also a fitness brand, and nobody has checked whether it is free to use. The app ID contains it and can never change after the first release.
-2. **Signing key.** Create one key, keep a backup, and never commit it. Without it, no update can ever be published. Recommended: use this key for GitHub, and ask F-Droid to publish the same signed APK through [reproducible builds](https://f-droid.org/en/docs/Reproducible_Builds/) (`Binaries` and `AllowedAPKSigningKeys`). Then people can update from either source. Whether Tonal builds reproducibly has not been tested.
+2. **Signing key.** The beta is signed with a key kept outside this repository. Keep a backup, and never commit it. Without it, no update can ever be published for people who installed the beta. Recommended: use the same key for every GitHub release, and ask F-Droid to publish the same signed APK through [reproducible builds](https://f-droid.org/en/docs/Reproducible_Builds/) (`Binaries` and `AllowedAPKSigningKeys`). Then people can update from either source. Whether Tonal builds reproducibly has not been tested.
 3. **Developer verification.** Checked in [Google's documentation](https://developer.android.com/developer-verification) on 2026-12-24:
    - Since 2026-09-30, Brazil, Indonesia, Singapore and Thailand block unregistered apps, but only from participating stores. F-Droid is not one of them, and downloads from GitHub are not affected yet.
    - Google plans to extend this worldwide in 2027 and later. Registering then needs a verified identity and proof of the signing key, and costs $25. The free account for hobbyists allows only 50 devices, which is too few for a public app.

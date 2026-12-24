@@ -15,7 +15,7 @@ Each widget has its own style: color, opacity, gradient, font, text size, positi
 
 Tonal has no ads, tracking or accounts. It uses the internet only for weather and city search. Your approximate location is optional and never read in the background.
 
-There is no release yet. See [RELEASING.md](RELEASING.md) for what is left.
+A beta is available under [Releases](https://github.com/hussainhacko-svg/Tonal/releases). It was tested only on emulators, not yet on a real phone. See [RELEASING.md](RELEASING.md) for what is left before the first stable release.
 
 ## Build
 
