@@ -137,15 +137,17 @@ private suspend fun weatherWidgetIds(context: Context) = GlanceAppWidgetManager(
  * opened, because it never uses the location in the background.
  */
 suspend fun followLocation(context: Context) {
-    if (!LocationFinder.isAllowed(context)) return
+    if (!LocationFinder.isAllowed(context) || !isOnline(context)) return
     val ids = weatherWidgetIds(context).filter { id ->
         readPlace(getAppWidgetState(context, PreferencesGlanceStateDefinition, id))?.let { it.name == null } ?: false
     }
     if (ids.isEmpty()) return
     val place = LocationFinder.find(context) ?: return
+    // Until there is weather for the new location, the weather of the last one is more useful than none.
+    WeatherRepository(context).refresh(place)
+    if (WeatherStore(context).record(place).first()?.weather == null) return
     ids.forEach { id ->
         updateAppWidgetState(context, PreferencesGlanceStateDefinition, id) { it.toMutablePreferences().also(place::writeTo) }
     }
-    WeatherRepository(context).refresh(place)
     updateWeatherWidgets(context)
 }
