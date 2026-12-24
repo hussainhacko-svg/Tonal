@@ -8,14 +8,15 @@ Tonal is a free, open source Android app that gives people a small set of polish
 
 ## Status
 
-The project is public at https://github.com/hussainhacko-svg/Tonal. The digital clock was built 2026-12-22 and works on the Android 12 and 17 emulators. The shared style system followed on 2026-12-23. Still to check: a real phone. Keep this section current.
+The project is public at https://github.com/hussainhacko-svg/Tonal. Keep this section current.
 
-The date widget was finished 2026-12-24. Its only own option is "Show weekday", and a tap opens the calendar. On the Android 12 and 17 emulators, in Pixel Launcher, it passed the device tests, the home screen check (sizes, light and dark, English and Arabic, 200% font size), the behavior checks and a try of the release build. Its text fills the space it has, so it does not grow with the font size setting.
+All six version 1 widgets, the gallery and the settings were built by 2026-12-24. On the Android 12 emulator (Arabic) and the Android 17 emulator (English), in Pixel Launcher, a minified release build passed: adding, configuring, two copies with different options, reboot, app update, removal, offline weather, city search and approximate location. Resizing the new widgets by hand was tried only for the battery widget on Android 12; the device tests cover the other sizes.
 
 Next steps:
 
-1. Build the analog clock, battery, current weather and forecast widgets, in that order, following the digital clock's pattern.
-2. Finish the gallery and settings, then prepare the release.
+1. Settle the owner's decisions in [RELEASING.md](RELEASING.md).
+2. Test on a real phone and in launchers other than Pixel Launcher, and have the Arabic reviewed.
+3. Add store screenshots, then release.
 
 ## Owner's decisions
 
@@ -106,9 +107,9 @@ Emulators: `Tonal_API_31` (Android 12) and `Medium_Phone_API_37.0` (Android 17).
 
 ## Open questions
 
-Settle these before the first public release:
+Settle these before the first public release. [RELEASING.md](RELEASING.md) has the findings and a recommendation for each.
 
 - **Name:** "Tonal" is also a fitness brand, and nobody has checked whether it is free to use. The app ID contains it.
-- **Signing:** if GitHub and F-Droid builds are signed with different keys, users cannot update from one to the other. Reproducible builds may solve this.
-- **Developer verification:** check what Google requires for apps installed from outside Google Play.
+- **Signing:** GitHub and F-Droid builds need the same key, or users cannot update from one to the other.
+- **Developer verification:** not needed for GitHub or F-Droid yet, but Google plans to extend it worldwide from 2027.
 - **Testers:** which real phones and launchers are available, and who will review the Arabic.

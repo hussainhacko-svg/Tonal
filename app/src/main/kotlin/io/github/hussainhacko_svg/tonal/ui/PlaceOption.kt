@@ -140,7 +140,8 @@ private fun MyLocationButton(onFound: (Place) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var isExplaining by rememberSaveable { mutableStateOf(false) }
-    var message by rememberSaveable { mutableStateOf<Int?>(null) }
+    // Not saved, because rotating the phone also ends the search it is about.
+    var message by remember { mutableStateOf<Int?>(null) }
 
     fun find() {
         message = R.string.location_finding
