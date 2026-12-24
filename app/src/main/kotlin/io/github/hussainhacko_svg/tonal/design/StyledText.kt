@@ -40,14 +40,22 @@ fun RemoteViews.setStyledText(
     alignment: WidgetAlignment = style.alignment,
     lines: Int = 1,
 ) {
-    val view = RemoteViews(context.packageName, style.font.textLayout).apply {
-        setInt(R.id.styled_text, "setMaxLines", lines)
-        setInt(R.id.styled_text, "setGravity", alignment.gravity)
-        setTextViewText(R.id.styled_text, text)
-        color.applyTo(this, R.id.styled_text, "setTextColor", style.swapsInDark)
-    }
     removeAllViews(slot)
-    addView(slot, view)
+    addView(slot, styledText(context, style, color, text, alignment, lines))
+}
+
+internal fun styledText(
+    context: Context,
+    style: WidgetStyle,
+    color: WidgetColor,
+    text: CharSequence,
+    alignment: WidgetAlignment,
+    lines: Int,
+) = RemoteViews(context.packageName, style.font.textLayout).apply {
+    setInt(R.id.styled_text, "setMaxLines", lines)
+    setInt(R.id.styled_text, "setGravity", alignment.gravity)
+    setTextViewText(R.id.styled_text, text)
+    color.applyTo(this, R.id.styled_text, "setTextColor", style.swapsInDark)
 }
 
 private val WidgetAlignment.gravity: Int

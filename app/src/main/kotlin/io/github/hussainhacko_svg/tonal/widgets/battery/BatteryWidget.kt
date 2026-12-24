@@ -33,7 +33,7 @@ import io.github.hussainhacko_svg.tonal.design.WidgetAlignment
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.design.WidgetSurface
 import io.github.hussainhacko_svg.tonal.design.setStyledText
-import io.github.hussainhacko_svg.tonal.widgets.SystemLocale
+import io.github.hussainhacko_svg.tonal.widgets.AppLocale
 import io.github.hussainhacko_svg.tonal.widgets.loadWidgetState
 import java.text.NumberFormat
 import java.util.Locale
@@ -57,10 +57,11 @@ class BatteryWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val initial = loadWidgetState(context, id)
+        AppLocale.refresh(context)
         BatteryMonitor.refresh(context)
         provideContent {
             val state = currentState<Preferences>().takeIf { it.asMap().isNotEmpty() } ?: initial
-            BatteryContent(BatteryWidgetOptions.from(state), BatteryMonitor.current, SystemLocale.current)
+            BatteryContent(BatteryWidgetOptions.from(state), BatteryMonitor.current, AppLocale.current)
         }
     }
 }

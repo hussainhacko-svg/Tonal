@@ -17,7 +17,7 @@ class MainActivityTest {
 
     @Test
     fun galleryListsEveryWidget() {
-        for (name in listOf(R.string.digital_clock_name, R.string.analog_clock_name, R.string.date_name, R.string.battery_name)) {
+        for (name in listOf(R.string.digital_clock_name, R.string.analog_clock_name, R.string.date_name, R.string.forecast_name, R.string.current_weather_name, R.string.battery_name)) {
             val title = hasText(rule.activity.getString(name))
             rule.onNodeWithTag("gallery").performScrollToNode(title)
             rule.onNode(title).assertIsDisplayed()

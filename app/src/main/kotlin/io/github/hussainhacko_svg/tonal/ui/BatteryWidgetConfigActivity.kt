@@ -12,6 +12,7 @@ import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryLook
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidget
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidgetOptions
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidgetReceiver
+import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWork
 
 class BatteryWidgetConfigActivity : WidgetConfigActivity<BatteryWidgetOptions>(
     widget = BatteryWidget(),
@@ -32,4 +33,6 @@ class BatteryWidgetConfigActivity : WidgetConfigActivity<BatteryWidgetOptions>(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+
+    override fun onSaved() = BatteryWork.sync(this)
 }

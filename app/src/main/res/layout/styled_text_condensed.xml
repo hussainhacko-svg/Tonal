@@ -13,6 +13,7 @@
     android:autoSizeMinTextSize="8dp"
     android:autoSizeStepGranularity="1dp"
     android:autoSizeTextType="uniform"
+    android:ellipsize="end"
     android:fontFamily="sans-serif-condensed-medium"
     android:fontFeatureSettings="tnum"
     android:includeFontPadding="false"

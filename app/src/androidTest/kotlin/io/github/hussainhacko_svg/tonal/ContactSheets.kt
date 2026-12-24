@@ -27,6 +27,11 @@ import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.ClockFace
 import io.github.hussainhacko_svg.tonal.widgets.clock.ClockMarkers
+import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherOptions
+import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherWidget
+import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastContent
+import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastOptions
+import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastWidget
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.runBlocking
@@ -68,6 +73,25 @@ class ContactSheets {
         BatteryWidgetOptions(),
         BatteryWidgetOptions(BLUE, BatteryLook.Bar),
         BatteryWidgetOptions(look = BatteryLook.Number),
+    )
+
+    @Test
+    fun currentWeather() = draw(
+        "current",
+        listOf(DpSize(110.dp, 40.dp), DpSize(150.dp, 90.dp), DpSize(110.dp, 110.dp), DpSize(150.dp, 170.dp), DpSize(320.dp, 170.dp)),
+        { CurrentWeatherWidget() },
+        CurrentWeatherOptions(),
+        CurrentWeatherOptions(BLUE),
+    )
+
+    @Test
+    fun forecast() = draw(
+        "forecast",
+        listOf(DpSize(200.dp, 90.dp), DpSize(320.dp, 170.dp), DpSize(330.dp, 380.dp)),
+        { ForecastWidget() },
+        ForecastOptions(),
+        ForecastOptions(BLUE, content = ForecastContent.Days),
+        ForecastOptions(content = ForecastContent.Hours),
     )
 
     private fun draw(name: String, sizes: List<DpSize>, widget: () -> GlanceAppWidget, vararg options: WidgetOptions<*>) {

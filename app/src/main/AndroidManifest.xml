@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only asked for when someone chooses to use their own location for weather. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Location is optional, so devices without it are welcome too. -->
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -17,6 +26,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:label="@string/settings"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ui.DefaultStyleActivity"
+            android:label="@string/settings_new_widgets"
+            android:parentActivityName=".ui.SettingsActivity" />
 
         <!-- Exported because some launchers start the configuration screen directly. -->
         <activity
@@ -50,6 +69,28 @@
             android:name=".ui.BatteryWidgetConfigActivity"
             android:exported="true"
             android:label="@string/battery_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.CurrentWeatherConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/current_weather_name"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.ForecastConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/forecast_name"
+            android:taskAffinity="">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
@@ -108,6 +149,36 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/battery_info" />
         </receiver>
+
+        <receiver
+            android:name=".widgets.weather.CurrentWeatherReceiver"
+            android:exported="true"
+            android:label="@string/current_weather_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/current_weather_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.weather.ForecastReceiver"
+            android:exported="true"
+            android:label="@string/forecast_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/forecast_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.weather.WeatherRefreshReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

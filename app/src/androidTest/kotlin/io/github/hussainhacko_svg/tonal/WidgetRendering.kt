@@ -34,6 +34,8 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Every font, corner, position and the smallest text. */
@@ -71,6 +73,9 @@ suspend fun compose(
 fun render(widget: GlanceAppWidget, options: WidgetOptions<*>, size: DpSize): View =
     runBlocking { compose(widget, options, size) }.show(size)
 
+/** More at once would only wait for each other, and could seem to hang. */
+private val composing = Semaphore(4)
+
 /** Checks every style at every size. Widgets are composed in parallel, because that is the slow part. */
 fun <T : WidgetOptions<T>> problemsInEveryStyle(
     widget: () -> GlanceAppWidget,
@@ -79,7 +84,7 @@ fun <T : WidgetOptions<T>> problemsInEveryStyle(
     check: (View, DpSize) -> List<String>,
 ): List<String> = runBlocking {
     TEST_STYLES.flatMap { style -> sizes.map { style to it } }
-        .map { (style, size) -> Triple(style, size, async(Dispatchers.Default) { compose(widget(), options.withStyle(style), size) }) }
+        .map { (style, size) -> Triple(style, size, async(Dispatchers.Default) { composing.withPermit { compose(widget(), options.withStyle(style), size) } }) }
         .flatMap { (style, size, views) -> check(views.await().show(size), size).map { "$it at $size in ${style.short()}" } }
 }
 

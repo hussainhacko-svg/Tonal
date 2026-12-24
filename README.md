@@ -1,6 +1,21 @@
 # Tonal
 
-Free, open source Material 3 home screen widgets for Android 12 and later. In early development: the digital clock and the date widget are ready to try, and more are planned.
+Free, open source Material 3 home screen widgets for Android 12 and later, in English and Arabic.
+
+| Widget | Shows |
+|---|---|
+| Digital clock | Time, with the date when there is space |
+| Analog clock | A clock face in a choice of shapes |
+| Date | Weekday, day and month |
+| Battery | Level and charging state |
+| Current weather | Temperature, conditions and place |
+| Forecast | The coming hours and days |
+
+Each widget has its own style: color, opacity, gradient, font, text size, position, corners and border.
+
+Tonal has no ads, tracking or accounts. It uses the internet only for weather and city search. Your approximate location is optional and never read in the background.
+
+There is no release yet. See [RELEASING.md](RELEASING.md) for what is left.
 
 ## Build
 
@@ -12,6 +27,8 @@ Needs the Android SDK and JDK 17 or later.
 
 ## License
 
-Tonal is licensed under the [GNU General Public License v3.0](LICENSE).
+Tonal is licensed under the [GNU General Public License v3.0](LICENSE). Its icons, clock faces and weather pictures were drawn for it and have the same license.
 
 It uses AndroidX and Jetpack Compose libraries and the Kotlin standard library (all Apache License 2.0).
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). City search is based on [GeoNames](https://www.geonames.org/), also CC BY. Open-Meteo's free service is for non-commercial use only.

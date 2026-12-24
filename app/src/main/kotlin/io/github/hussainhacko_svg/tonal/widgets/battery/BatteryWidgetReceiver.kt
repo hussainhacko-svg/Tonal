@@ -48,7 +48,7 @@ class BatteryWorker(context: Context, parameters: WorkerParameters) : CoroutineW
     }
 }
 
-private suspend fun refreshBatteryWidgets(context: Context) {
+internal suspend fun refreshBatteryWidgets(context: Context) {
     BatteryMonitor.refresh(context)
     BatteryWidget().updateAll(context)
 }

@@ -70,6 +70,13 @@ abstract class WidgetConfigActivity<T : WidgetOptions<T>>(
     @Composable
     protected abstract fun OwnOptions(options: T, onChange: (T) -> Unit)
 
+    /** Something that changes when the preview must be drawn again with the same options. */
+    @Composable
+    protected open fun previewKey(options: T): Any? = null
+
+    /** Starts whatever the widget needs. Android may not have told the receiver about it yet. */
+    protected open fun onSaved() = Unit
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -100,6 +107,7 @@ abstract class WidgetConfigActivity<T : WidgetOptions<T>>(
                         widget = widget,
                         onCancel = ::finish,
                         onSave = { save(glanceId, appWidgetId, it) },
+                        previewKey = { previewKey(it) },
                         ownOptions = { options, onChange -> OwnOptions(options, onChange) },
                     )
                 }
@@ -113,6 +121,7 @@ abstract class WidgetConfigActivity<T : WidgetOptions<T>>(
                 options.toPreferences()
             }
             widget.update(this@WidgetConfigActivity, glanceId)
+            onSaved()
             setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
             finish()
         }
@@ -136,7 +145,7 @@ private fun <T : WidgetOptions<T>> optionsSaver(readOptions: (Preferences) -> T)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun <T : WidgetOptions<T>> WidgetConfigScreen(
+internal fun <T : WidgetOptions<T>> WidgetConfigScreen(
     @StringRes title: Int,
     initial: T,
     readOptions: (Preferences) -> T,
@@ -144,7 +153,10 @@ private fun <T : WidgetOptions<T>> WidgetConfigScreen(
     widget: GlanceAppWidget,
     onCancel: () -> Unit,
     onSave: (T) -> Unit,
-    ownOptions: @Composable (T, (T) -> Unit) -> Unit,
+    /** Whether this edits the style for new widgets, so that offering to save it as such makes no sense. */
+    isDefaultStyle: Boolean = false,
+    previewKey: @Composable (T) -> Any? = { null },
+    ownOptions: @Composable (T, (T) -> Unit) -> Unit = { _, _ -> },
 ) {
     var options by rememberSaveable(stateSaver = optionsSaver(readOptions)) { mutableStateOf(initial) }
     Scaffold(
@@ -178,6 +190,7 @@ private fun <T : WidgetOptions<T>> WidgetConfigScreen(
                     widget = widget,
                     state = options.toPreferences(),
                     size = DpSize(previewSize.width.coerceAtMost(300.dp), previewSize.height.coerceAtMost(180.dp)),
+                    key = previewKey(options),
                 )
             }
             Column(
@@ -188,7 +201,7 @@ private fun <T : WidgetOptions<T>> WidgetConfigScreen(
                 Column(Modifier.padding(horizontal = 16.dp)) { ownOptions(options) { options = it } }
                 StyleOptions(options.style, setStyle)
                 HorizontalDivider()
-                StyleActions(options.style, setStyle, Modifier.padding(horizontal = 16.dp))
+                StyleActions(options.style, setStyle, Modifier.padding(horizontal = 16.dp), canReuse = !isDefaultStyle)
             }
         }
     }

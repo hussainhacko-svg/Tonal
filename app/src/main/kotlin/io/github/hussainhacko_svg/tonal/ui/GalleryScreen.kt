@@ -1,5 +1,6 @@
 package io.github.hussainhacko_svg.tonal.ui
 
+import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -50,6 +54,12 @@ import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockReceiver
 import io.github.hussainhacko_svg.tonal.widgets.date.DateWidget
 import io.github.hussainhacko_svg.tonal.widgets.date.DateWidgetOptions
 import io.github.hussainhacko_svg.tonal.widgets.date.DateWidgetReceiver
+import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherOptions
+import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherReceiver
+import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherWidget
+import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastOptions
+import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastReceiver
+import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastWidget
 import kotlinx.coroutines.launch
 
 private class GalleryEntry(
@@ -94,15 +104,41 @@ private val ENTRIES = listOf(
         previewSize = DpSize(150.dp, 150.dp),
         newWidget = { BatteryWidgetOptions(it) },
     ),
+    GalleryEntry(
+        widget = CurrentWeatherWidget(),
+        receiver = CurrentWeatherReceiver::class.java,
+        name = R.string.current_weather_name,
+        description = R.string.current_weather_description,
+        previewSize = DpSize(180.dp, 160.dp),
+        newWidget = { CurrentWeatherOptions(it) },
+    ),
+    GalleryEntry(
+        widget = ForecastWidget(),
+        receiver = ForecastReceiver::class.java,
+        name = R.string.forecast_name,
+        description = R.string.forecast_description,
+        previewSize = DpSize(300.dp, 300.dp),
+        newWidget = { ForecastOptions(it) },
+    ),
 )
 
 /** Home screen of the app. Lists the available widgets, in more columns on wider screens. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GalleryScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    IconButton(onClick = { context.startActivity(Intent(context, SettingsActivity::class.java)) }) {
+                        Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings))
+                    }
+                },
+            )
+        },
     ) { innerPadding ->
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(300.dp),

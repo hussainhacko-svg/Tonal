@@ -1,0 +1,1 @@
+First version: digital clock, analog clock, date, battery, current weather and forecast widgets.
