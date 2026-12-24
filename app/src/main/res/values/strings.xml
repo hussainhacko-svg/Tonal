@@ -69,4 +69,34 @@
     <string name="color_purple">Purple</string>
     <string name="color_pink">Pink</string>
     <string name="color_shade">%1$s, shade %2$d</string>
+    <string name="analog_clock_name">Analog clock</string>
+    <string name="analog_clock_description">A clock face in a choice of shapes</string>
+    <string name="option_face">Clock face</string>
+    <string name="face_circle">Circle</string>
+    <string name="face_square">Square</string>
+    <string name="face_cookie">Cookie</string>
+    <string name="face_flower">Flower</string>
+    <string name="face_clover">Clover</string>
+    <string name="face_none">None</string>
+    <string name="option_markers">Hour marks</string>
+    <string name="markers_dots">Dots</string>
+    <string name="markers_lines">Lines</string>
+    <string name="markers_numbers">Numbers</string>
+    <string name="markers_none">None</string>
+    <string name="option_show_seconds">Show second hand</string>
+    <string name="loading">Loading…</string>
+    <string name="battery_name">Battery</string>
+    <string name="battery_description">Battery level and charging state</string>
+    <string name="battery_charging">Charging</string>
+    <string name="battery_full">Fully charged</string>
+    <string name="battery_plugged_in">Plugged in</string>
+    <string name="battery_unknown">No battery level</string>
+    <string name="battery_unknown_short" translatable="false">–</string>
+    <string name="battery_sample">80%</string>
+    <string name="option_battery_look">Look</string>
+    <string name="battery_look_ring">Ring</string>
+    <string name="battery_look_bar">Bar</string>
+    <string name="battery_look_number">Number only</string>
+    <string name="option_show_status">Show charging state when there is space</string>
+    <string name="battery_delay_note">To save power, Android lets this widget check the level about every 15 minutes, so it can be slightly behind.</string>
 </resources>

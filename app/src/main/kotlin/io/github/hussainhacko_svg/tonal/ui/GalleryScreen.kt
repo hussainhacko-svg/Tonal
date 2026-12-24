@@ -3,11 +3,13 @@ package io.github.hussainhacko_svg.tonal.ui
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,16 +27,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.design.DefaultStyle
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
+import io.github.hussainhacko_svg.tonal.widgets.WidgetOptions
+import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidget
+import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidgetOptions
+import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidgetReceiver
+import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClock
+import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClockOptions
+import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClockReceiver
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockReceiver
@@ -43,7 +52,51 @@ import io.github.hussainhacko_svg.tonal.widgets.date.DateWidgetOptions
 import io.github.hussainhacko_svg.tonal.widgets.date.DateWidgetReceiver
 import kotlinx.coroutines.launch
 
-/** Home screen of the app. Lists the available widgets. */
+private class GalleryEntry(
+    val widget: GlanceAppWidget,
+    val receiver: Class<out GlanceAppWidgetReceiver>,
+    @param:StringRes val name: Int,
+    @param:StringRes val description: Int,
+    val previewSize: DpSize,
+    val newWidget: (WidgetStyle) -> WidgetOptions<*>,
+)
+
+private val ENTRIES = listOf(
+    GalleryEntry(
+        widget = DigitalClock(),
+        receiver = DigitalClockReceiver::class.java,
+        name = R.string.digital_clock_name,
+        description = R.string.digital_clock_description,
+        previewSize = DpSize(260.dp, 130.dp),
+        newWidget = { DigitalClockOptions(it) },
+    ),
+    GalleryEntry(
+        widget = AnalogClock(),
+        receiver = AnalogClockReceiver::class.java,
+        name = R.string.analog_clock_name,
+        description = R.string.analog_clock_description,
+        previewSize = DpSize(150.dp, 150.dp),
+        newWidget = { AnalogClockOptions(it) },
+    ),
+    GalleryEntry(
+        widget = DateWidget(),
+        receiver = DateWidgetReceiver::class.java,
+        name = R.string.date_name,
+        description = R.string.date_description,
+        previewSize = DpSize(150.dp, 150.dp),
+        newWidget = { DateWidgetOptions(it) },
+    ),
+    GalleryEntry(
+        widget = BatteryWidget(),
+        receiver = BatteryWidgetReceiver::class.java,
+        name = R.string.battery_name,
+        description = R.string.battery_description,
+        previewSize = DpSize(150.dp, 150.dp),
+        newWidget = { BatteryWidgetOptions(it) },
+    ),
+)
+
+/** Home screen of the app. Lists the available widgets, in more columns on wider screens. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GalleryScreen(modifier: Modifier = Modifier) {
@@ -51,48 +104,25 @@ fun GalleryScreen(modifier: Modifier = Modifier) {
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Adaptive(300.dp),
+            modifier = Modifier.fillMaxSize().padding(innerPadding).testTag("gallery"),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalItemSpacing = 16.dp,
         ) {
-            WidgetCard(
-                widget = remember { DigitalClock() },
-                receiver = DigitalClockReceiver::class.java,
-                name = R.string.digital_clock_name,
-                description = R.string.digital_clock_description,
-                previewSize = DpSize(260.dp, 130.dp),
-                newWidget = { DigitalClockOptions(it).toPreferences() },
-            )
-            WidgetCard(
-                widget = remember { DateWidget() },
-                receiver = DateWidgetReceiver::class.java,
-                name = R.string.date_name,
-                description = R.string.date_description,
-                previewSize = DpSize(150.dp, 150.dp),
-                newWidget = { DateWidgetOptions(it).toPreferences() },
-            )
+            items(ENTRIES, key = { it.name }) { WidgetCard(it) }
         }
     }
 }
 
 @Composable
-private fun WidgetCard(
-    widget: GlanceAppWidget,
-    receiver: Class<out GlanceAppWidgetReceiver>,
-    @StringRes name: Int,
-    @StringRes description: Int,
-    previewSize: DpSize,
-    newWidget: (WidgetStyle) -> Preferences,
-) {
+private fun WidgetCard(entry: GalleryEntry) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // Shows what a newly added widget will look like.
     val style by remember { DefaultStyle.flow(context) }.collectAsState(WidgetStyle())
-    val state = remember(style) { newWidget(style) }
+    val state = remember(style) { entry.newWidget(style).toPreferences() }
     var unsupported by remember { mutableStateOf(false) }
 
     Card(Modifier.fillMaxWidth()) {
@@ -101,17 +131,17 @@ private fun WidgetCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             WidgetPreview(
-                widget = widget,
+                widget = entry.widget,
                 state = state,
-                size = previewSize,
+                size = entry.previewSize,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp),
             )
-            Text(stringResource(name), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(description), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(entry.name), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(entry.description), style = MaterialTheme.typography.bodyMedium)
             Button(
                 onClick = {
                     scope.launch {
-                        unsupported = !GlanceAppWidgetManager(context).requestPinGlanceAppWidget(receiver)
+                        unsupported = !GlanceAppWidgetManager(context).requestPinGlanceAppWidget(entry.receiver)
                     }
                 },
             ) {

@@ -1,14 +1,17 @@
 package io.github.hussainhacko_svg.tonal
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.text.format.DateFormat
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextClock
+import android.widget.TextView
 import androidx.annotation.IdRes
 import androidx.compose.ui.unit.DpSize
 import androidx.glance.appwidget.GlanceAppWidget
@@ -31,6 +34,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Every font, corner, position and the smallest text. */
 val TEST_STYLES = WidgetFont.entries.map { WidgetStyle(font = it) } +
@@ -50,10 +54,18 @@ private fun WidgetStyle.short(): String =
 
 fun onMain(block: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
 
-private val context = ApplicationProvider.getApplicationContext<Context>()
+internal val context = ApplicationProvider.getApplicationContext<Context>()
 
-private suspend fun compose(widget: GlanceAppWidget, options: WidgetOptions<*>, size: DpSize): RemoteViews =
-    widget.compose(context, size = size, state = options.toPreferences())
+suspend fun compose(
+    widget: GlanceAppWidget,
+    options: WidgetOptions<*>,
+    size: DpSize,
+    context: Context = io.github.hussainhacko_svg.tonal.context,
+): RemoteViews =
+    // Composing many widgets at once very rarely leaves one waiting forever, inside Glance.
+    generateSequence { }.take(3).firstNotNullOf {
+        withTimeoutOrNull(10_000) { widget.compose(context, size = size, state = options.toPreferences()) }
+    }
 
 /** Draws a widget the way a launcher does. */
 fun render(widget: GlanceAppWidget, options: WidgetOptions<*>, size: DpSize): View =
@@ -71,11 +83,14 @@ fun <T : WidgetOptions<T>> problemsInEveryStyle(
         .flatMap { (style, size, views) -> check(views.await().show(size), size).map { "$it at $size in ${style.short()}" } }
 }
 
-private fun RemoteViews.show(size: DpSize): View {
+fun RemoteViews.show(size: DpSize, context: Context = io.github.hussainhacko_svg.tonal.context): View {
     lateinit var root: FrameLayout
     onMain {
         root = FrameLayout(context)
-        root.addView(apply(context.asLauncher(), root))
+        // A package context starts from the system's configuration, so the wanted one is applied again.
+        val launcher = context.asLauncher().createConfigurationContext(context.resources.configuration)
+        root.layoutDirection = context.resources.configuration.layoutDirection
+        root.addView(apply(launcher, root))
         root.layoutAt(size)
     }
     return root
@@ -93,8 +108,10 @@ private fun exactly(pixels: Int) = View.MeasureSpec.makeMeasureSpec(pixels, View
 
 fun View.clockIn(@IdRes slot: Int): TextClock? = findViewById<View>(slot).findViewById(R.id.styled_text)
 
+fun View.textIn(@IdRes slot: Int): TextView? = findViewById<View>(slot).findViewById(R.id.styled_text)
+
 /** What is wrong with how the text fits, or null. */
-fun TextClock.clipping(): String? = when {
+fun TextView.clipping(): String? = when {
     layout.height > height -> "'$text' too tall: ${layout.height} > $height, ${layout.lineCount} lines of ${layout.width} in $width at ${textSize}px"
     (0 until layout.lineCount).any { layout.getLineWidth(it) > width } && lostInk() > 0 ->
         "'$text' loses ${lostInk()} pixels at the sides"
@@ -106,7 +123,7 @@ fun TextClock.clipping(): String? = when {
  * How many pixels of text are clipped. Newer Android versions count some empty space around letters
  * as width, so a line that is too wide on paper can still be complete.
  */
-private fun TextClock.lostInk(): Int {
+private fun TextView.lostInk(): Int {
     fun ink(): Int {
         val bitmap = Bitmap.createBitmap(width + 2 * MARGIN, height, Bitmap.Config.ALPHA_8)
         draw(Canvas(bitmap).apply { translate(MARGIN.toFloat(), 0f) })
@@ -146,6 +163,35 @@ fun View.dateClipping(@IdRes slot: Int, fields: String): List<String> {
             clock.layout(clock.left, clock.top, clock.right, clock.bottom)
             check(clock.text.toString() == text)
             clock.clipping()?.let {
+                problems.add(it)
+                alreadyFits.clear()
+            }
+        }
+    }
+    return problems
+}
+
+/** All visible text made by setStyledText. */
+fun View.styledTexts(): List<TextView> = when {
+    visibility != View.VISIBLE -> emptyList()
+    this is TextView -> listOf(this)
+    this is ViewGroup -> (0 until childCount).flatMap { getChildAt(it).styledTexts() }
+    else -> emptyList()
+}
+
+fun Context.withLocale(locale: Locale): Context =
+    createConfigurationContext(Configuration(resources.configuration).apply { setLocale(locale) })
+
+/** Puts each of [samples] into this text's box, and reports what does not fit. */
+fun TextView.clippingOf(samples: List<String>): List<String> {
+    val problems = mutableListOf<String>()
+    onMain {
+        for (sample in samples) {
+            if (!alreadyFits.add(listOf(typeface, width, height, gravity, maxLines, sample))) continue
+            text = sample
+            measure(exactly(width), exactly(height))
+            layout(left, top, right, bottom)
+            clipping()?.let {
                 problems.add(it)
                 alreadyFits.clear()
             }

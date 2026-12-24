@@ -29,9 +29,27 @@
         </activity>
 
         <activity
+            android:name=".ui.AnalogClockConfigActivity"
+            android:exported="true"
+            android:label="@string/analog_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".ui.DateWidgetConfigActivity"
             android:exported="true"
             android:label="@string/date_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.BatteryWidgetConfigActivity"
+            android:exported="true"
+            android:label="@string/battery_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
@@ -51,6 +69,19 @@
         </receiver>
 
         <receiver
+            android:name=".widgets.clock.AnalogClockReceiver"
+            android:exported="true"
+            android:label="@string/analog_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/analog_clock_info" />
+        </receiver>
+
+        <receiver
             android:name=".widgets.date.DateWidgetReceiver"
             android:exported="true"
             android:label="@string/date_name">
@@ -61,6 +92,21 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/date_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.battery.BatteryWidgetReceiver"
+            android:exported="true"
+            android:label="@string/battery_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/battery_info" />
         </receiver>
     </application>
 

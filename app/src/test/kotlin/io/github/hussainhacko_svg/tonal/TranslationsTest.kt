@@ -16,7 +16,9 @@ class TranslationsTest {
             .parse(File("src/main/res/$folder/strings.xml"))
         return listOf("string", "plurals", "string-array").flatMap { tag ->
             val nodes = document.getElementsByTagName(tag)
-            (0 until nodes.length).map { nodes.item(it).attributes.getNamedItem("name").nodeValue }
+            (0 until nodes.length).map { nodes.item(it).attributes }
+                .filter { it.getNamedItem("translatable")?.nodeValue != "false" }
+                .map { it.getNamedItem("name").nodeValue }
         }.toSet()
     }
 }

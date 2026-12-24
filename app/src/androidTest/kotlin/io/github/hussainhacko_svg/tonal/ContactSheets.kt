@@ -1,0 +1,138 @@
+package io.github.hussainhacko_svg.tonal
+
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.view.View
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.withTranslation
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.hussainhacko_svg.tonal.design.ColorFamily
+import io.github.hussainhacko_svg.tonal.design.WidgetColor
+import io.github.hussainhacko_svg.tonal.design.WidgetFont
+import io.github.hussainhacko_svg.tonal.design.WidgetStyle
+import io.github.hussainhacko_svg.tonal.widgets.SystemLocale
+import io.github.hussainhacko_svg.tonal.widgets.WidgetOptions
+import io.github.hussainhacko_svg.tonal.widgets.battery.Battery
+import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryLook
+import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryMonitor
+import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidget
+import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidgetOptions
+import io.github.hussainhacko_svg.tonal.widgets.battery.PowerState
+import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClock
+import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClockOptions
+import io.github.hussainhacko_svg.tonal.widgets.clock.ClockFace
+import io.github.hussainhacko_svg.tonal.widgets.clock.ClockMarkers
+import java.io.File
+import java.util.Locale
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Draws widgets at every size for a person to look at: one row each for light and dark, English
+ * and Arabic, normal and 200% font size. The pictures end up in the app's files/sheets folder.
+ */
+@RunWith(AndroidJUnit4::class)
+class ContactSheets {
+    @Test
+    fun analogClock() = draw(
+        "analog",
+        listOf(DpSize(70.dp, 70.dp), DpSize(150.dp, 170.dp), DpSize(320.dp, 170.dp), DpSize(330.dp, 330.dp)),
+        { AnalogClock() },
+        AnalogClockOptions(),
+        AnalogClockOptions(WidgetStyle(opacity = 0), ClockFace.Clover, ClockMarkers.Numbers, showSeconds = true),
+        AnalogClockOptions(BLUE, ClockFace.Flower, ClockMarkers.Lines),
+        AnalogClockOptions(face = ClockFace.Square, markers = ClockMarkers.Numbers),
+    )
+
+    @Test
+    fun battery() {
+        val realRead = BatteryMonitor.read
+        BatteryMonitor.read = { Battery(72, PowerState.Charging) }
+        try {
+            drawBattery()
+        } finally {
+            BatteryMonitor.read = realRead
+        }
+    }
+
+    private fun drawBattery() = draw(
+        "battery",
+        listOf(DpSize(40.dp, 40.dp), DpSize(70.dp, 90.dp), DpSize(120.dp, 40.dp), DpSize(180.dp, 90.dp), DpSize(150.dp, 170.dp), DpSize(320.dp, 170.dp)),
+        { BatteryWidget() },
+        BatteryWidgetOptions(),
+        BatteryWidgetOptions(BLUE, BatteryLook.Bar),
+        BatteryWidgetOptions(look = BatteryLook.Number),
+    )
+
+    private fun draw(name: String, sizes: List<DpSize>, widget: () -> GlanceAppWidget, vararg options: WidgetOptions<*>) {
+        // Half size is enough to judge a layout, and much faster to save.
+        val density = context.resources.displayMetrics.density / 2
+        fun px(dp: Float) = (dp * density).toInt()
+        val locale = SystemLocale.current
+        val gap = 12f
+        val sheet = Bitmap.createBitmap(
+            px(sizes.sumOf { it.width.value.toDouble() }.toFloat() + gap * (sizes.size + 1)),
+            px((sizes.maxOf { it.height.value } + gap) * SETTINGS.size + gap),
+            Bitmap.Config.ARGB_8888,
+        )
+        val folder = File(context.filesDir, "sheets").apply { mkdirs() }
+        try {
+            options.forEachIndexed { index, option ->
+                val canvas = Canvas(sheet)
+                canvas.drawColor(Color.rgb(90, 110, 130))
+                SETTINGS.forEachIndexed { row, setting ->
+                    val configured = setting.context()
+                    SystemLocale.current = setting.locale
+                    var x = gap
+                    for (size in sizes) {
+                        val view: View = runBlocking { compose(widget(), option, size, configured) }.show(size, configured)
+                        onMain {
+                            canvas.withTranslation(px(x).toFloat(), px(gap + row * (sizes.maxOf { it.height.value } + gap)).toFloat()) {
+                                scale(0.5f, 0.5f)
+                                view.draw(this)
+                            }
+                        }
+                        x += size.width.value + gap
+                    }
+                }
+                File(folder, "$name-$index.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        } finally {
+            SystemLocale.current = locale
+        }
+    }
+
+    private class Setting(val dark: Boolean, language: String, val fontScale: Float) {
+        val locale: Locale = Locale.forLanguageTag(language)
+
+        fun context(): Context = context.createConfigurationContext(
+            Configuration(io.github.hussainhacko_svg.tonal.context.resources.configuration).apply {
+                val night = if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+                uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or night
+                setLocale(locale)
+                setLayoutDirection(locale)
+                fontScale = this@Setting.fontScale
+            },
+        )
+    }
+
+    private companion object {
+        val SETTINGS = listOf(
+            Setting(dark = false, "en", 1f),
+            Setting(dark = true, "ar", 1f),
+            Setting(dark = true, "en", 2f),
+            Setting(dark = false, "ar", 2f),
+        )
+        val BLUE = WidgetStyle(
+            background = WidgetColor(ColorFamily.Blue, 30),
+            accent = WidgetColor(ColorFamily.Yellow, 80),
+            font = WidgetFont.Serif,
+        )
+    }
+}

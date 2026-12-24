@@ -185,12 +185,10 @@ private fun <T : WidgetOptions<T>> WidgetConfigScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val setStyle = { style: WidgetStyle -> options = options.withStyle(style) }
+                Column(Modifier.padding(horizontal = 16.dp)) { ownOptions(options) { options = it } }
                 StyleOptions(options.style, setStyle)
                 HorizontalDivider()
-                Column(Modifier.padding(horizontal = 16.dp)) {
-                    ownOptions(options) { options = it }
-                    StyleActions(options.style, setStyle)
-                }
+                StyleActions(options.style, setStyle, Modifier.padding(horizontal = 16.dp))
             }
         }
     }

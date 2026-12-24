@@ -1,9 +1,6 @@
 package io.github.hussainhacko_svg.tonal.widgets.clock
 
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.provider.AlarmClock
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.format.DateFormat
@@ -54,13 +51,7 @@ class DigitalClock : GlanceAppWidget() {
 private fun DigitalClockContent(options: DigitalClockOptions, locale: Locale) {
     val size = LocalSize.current
     val context = LocalContext.current
-    // Not a Glance action: Glance adds a data URI, and then no clock app matches the intent.
-    val openClockApp = PendingIntent.getActivity(
-        context,
-        0,
-        Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
+    val openClockApp = openClockApp(context)
     WidgetSurface(options.style, openClockApp) {
         AndroidRemoteViews(
             remoteViews = clockViews(context, options, locale, wide = size.width >= WIDE, tall = size.height >= TALL)

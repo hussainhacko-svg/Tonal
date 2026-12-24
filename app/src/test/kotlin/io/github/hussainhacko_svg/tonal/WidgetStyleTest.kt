@@ -50,6 +50,19 @@ class WidgetStyleTest {
     }
 
     @Test
+    fun textIsReadableOnPanels() {
+        for (style in allStyles.flatMap { listOf(it, it.copy(opacity = 0)) }) {
+            for (text in listOf(style.shownText.grade, style.shownAccent.grade)) {
+                assertTrue("$style", WidgetColor.isReadable(text, style.panel.grade))
+                if (style.swapsInDark) {
+                    val dark = WidgetColor.darkGrade(text) to WidgetColor.darkGrade(style.panel.grade)
+                    assertTrue("$style in dark mode", WidgetColor.isReadable(dark.first, dark.second))
+                }
+            }
+        }
+    }
+
+    @Test
     fun everyBackgroundOffersSeveralTextGrades() {
         for (style in allStyles) assertTrue("$style", style.textGrades.isNotEmpty())
     }

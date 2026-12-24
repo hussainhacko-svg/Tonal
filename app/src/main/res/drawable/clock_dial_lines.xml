@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large, because AnalogClock shrinks its drawings to fit but never enlarges them. Tinted when drawn. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="400dp"
+    android:height="400dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100"
+    tools:ignore="VectorRaster">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M48.8,9L51.2,9L51.2,17L48.8,17z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M69.89,14.14L71.11,14.84L68.61,19.17L67.39,18.47z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M85.16,28.89L85.86,30.11L81.53,32.61L80.83,31.39z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M91,48.8L91,51.2L83,51.2L83,48.8z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M85.86,69.89L85.16,71.11L80.83,68.61L81.53,67.39z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M71.11,85.16L69.89,85.86L67.39,81.53L68.61,80.83z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M51.2,91L48.8,91L48.8,83L51.2,83z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M30.11,85.86L28.89,85.16L31.39,80.83L32.61,81.53z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M14.84,71.11L14.14,69.89L18.47,67.39L19.17,68.61z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M9,51.2L9,48.8L17,48.8L17,51.2z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M14.14,30.11L14.84,28.89L19.17,31.39L18.47,32.61z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M28.89,14.84L30.11,14.14L32.61,18.47L31.39,19.17z" />
+</vector>

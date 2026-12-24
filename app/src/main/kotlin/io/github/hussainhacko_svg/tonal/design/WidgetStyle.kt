@@ -11,17 +11,23 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.hussainhacko_svg.tonal.R
+import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /** Fonts that come with Android. Launchers do not load fonts bundled with an app. */
-enum class WidgetFont(@param:StringRes val label: Int, val familyName: String, @param:LayoutRes val clockLayout: Int) {
-    Phone(R.string.font_phone, "sans-serif-medium", R.layout.styled_clock_phone),
-    Heavy(R.string.font_heavy, "sans-serif-black", R.layout.styled_clock_heavy),
-    Light(R.string.font_light, "sans-serif-light", R.layout.styled_clock_light),
-    Condensed(R.string.font_condensed, "sans-serif-condensed-medium", R.layout.styled_clock_condensed),
-    Serif(R.string.font_serif, "serif", R.layout.styled_clock_serif),
-    Mono(R.string.font_mono, "monospace", R.layout.styled_clock_mono),
+enum class WidgetFont(
+    @param:StringRes val label: Int,
+    val familyName: String,
+    @param:LayoutRes val clockLayout: Int,
+    @param:LayoutRes val textLayout: Int,
+) {
+    Phone(R.string.font_phone, "sans-serif-medium", R.layout.styled_clock_phone, R.layout.styled_text_phone),
+    Heavy(R.string.font_heavy, "sans-serif-black", R.layout.styled_clock_heavy, R.layout.styled_text_heavy),
+    Light(R.string.font_light, "sans-serif-light", R.layout.styled_clock_light, R.layout.styled_text_light),
+    Condensed(R.string.font_condensed, "sans-serif-condensed-medium", R.layout.styled_clock_condensed, R.layout.styled_text_condensed),
+    Serif(R.string.font_serif, "serif", R.layout.styled_clock_serif, R.layout.styled_text_serif),
+    Mono(R.string.font_mono, "monospace", R.layout.styled_clock_mono, R.layout.styled_text_mono),
 }
 
 /** [level] selects the drawing in widget_gradient.xml. */
@@ -110,6 +116,25 @@ data class WidgetStyle(
 
     val shownAccent: WidgetColor get() = accent?.let(::readable) ?: shownText
 
+    /**
+     * For an area that must stand out a little from the background, such as a clock face. All text
+     * is readable on it, in dark mode too. The only exception is a clear background with light and
+     * dark text together, where it is the best compromise.
+     */
+    val panel: WidgetColor
+        get() {
+            val texts = listOf(shownText.grade, shownAccent.grade)
+            fun contrast(grade: Int) = texts.minOf { text ->
+                val inDark = WidgetColor.contrast(WidgetColor.darkGrade(text), WidgetColor.darkGrade(grade))
+                WidgetColor.contrast(text, grade).let { if (swapsInDark) minOf(it, inDark) else it }
+            }
+            val grade = WidgetColor.GRADES.filter { it != background.grade && contrast(it) >= WidgetColor.READABLE }
+                .minByOrNull { abs(abs(it - background.grade) - PANEL_DISTANCE) }
+                ?: background.grade.takeIf { contrast(it) >= WidgetColor.READABLE }
+                ?: WidgetColor.GRADES.maxBy(::contrast)
+            return background.withGrade(grade)
+        }
+
     /** Selects the drawing in widget_border.xml. */
     val borderLevel: Int
         get() = if (border == WidgetBorder.None) 0 else corners.ordinal * 3 + border.ordinal
@@ -141,6 +166,9 @@ data class WidgetStyle(
 
     companion object {
         const val MIN_TEXT_SIZE = 50
+
+        /** How many tones a panel ideally differs from the background. */
+        private const val PANEL_DISTANCE = 9
 
         private val BACKGROUND = stringPreferencesKey("background")
         private val GRADIENT = stringPreferencesKey("gradient")
@@ -174,9 +202,6 @@ data class WidgetStyle(
                 borderColor = WidgetColor.parse(preferences[BORDER_COLOR]) ?: default.borderColor,
             )
         }
-
-        private inline fun <reified T : Enum<T>> Preferences.enum(key: Preferences.Key<String>, default: T): T =
-            enumValues<T>().find { it.name == this[key] } ?: default
     }
 }
 
