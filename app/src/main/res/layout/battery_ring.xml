@@ -6,13 +6,15 @@
     android:layout_height="match_parent"
     tools:ignore="NestedWeights">
 
+    <!-- Never saved: a launcher would restore an outdated level. -->
     <ProgressBar
         android:id="@+id/battery_progress"
         style="@android:style/Widget.ProgressBar.Horizontal"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:max="100"
-        android:progressDrawable="@drawable/battery_ring" />
+        android:progressDrawable="@drawable/battery_ring"
+        android:saveEnabled="false" />
 
     <!-- Kept inside the ring by weights, because its size varies. -->
     <LinearLayout

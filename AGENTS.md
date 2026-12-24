@@ -83,7 +83,12 @@ Chosen by the agent, not the owner. They can change for a good reason; tell the 
 - Glance alone brings in an old WorkManager that crashes minified builds, so keep the direct dependency. Always run a release build before calling something done.
 - WorkManager adds four install-time permissions, none of which prompt the user: wake lock, network state, start at boot and foreground service.
 - Periodic work runs at most every 15 minutes, and often later. The battery level will lag.
-- Android's docs disagree on whether a manifest receiver gets `ACTION_POWER_CONNECTED` and `ACTION_POWER_DISCONNECTED`: the battery guide says to use one, but the list of exempt broadcasts omits them. Test on a device before relying on it.
+- A manifest receiver does not get `ACTION_POWER_CONNECTED` or `ACTION_POWER_DISCONNECTED` (tested on Android 12 and 17). Instead, work that requires charging updates the battery widget. Android starts it once it considers the phone to be charging, which can take a while after plugging in. Nothing similar exists for unplugging, which shows at the next 15-minute update.
+- Launchers cannot inflate `Space` in a RemoteViews layout. Use an empty `FrameLayout`.
+- Launchers save and restore the state of widget views. A `ProgressBar` needs `saveEnabled="false"`, or an old level replaces the current one.
+- `AnalogClock` shrinks its drawings to fit but never enlarges them, so the clock drawings are large.
+- Glance composes with the application context, so the app's own words follow the app's language, not the launcher's. See `AppLocale`.
+- Glance stores the class names of placed widgets, so `proguard-rules.pro` keeps them the same between releases.
 - Launchers differ in grid size, padding and corner radius, so a cell has no fixed dp size.
 - F-Droid accepts only open source dependencies, so location comes from the platform `LocationManager`.
 

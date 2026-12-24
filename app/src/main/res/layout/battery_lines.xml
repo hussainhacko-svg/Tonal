@@ -13,6 +13,7 @@
         android:layout_height="0dp"
         android:layout_weight="2" />
 
+    <!-- Never saved: a launcher would restore an outdated level. -->
     <ProgressBar
         android:id="@+id/battery_progress"
         style="@android:style/Widget.ProgressBar.Horizontal"
@@ -23,7 +24,8 @@
         android:maxHeight="@dimen/battery_bar_height"
         android:minHeight="@dimen/battery_bar_height"
         android:mirrorForRtl="true"
-        android:progressDrawable="@drawable/battery_bar" />
+        android:progressDrawable="@drawable/battery_bar"
+        android:saveEnabled="false" />
 
     <FrameLayout
         android:id="@+id/battery_status"

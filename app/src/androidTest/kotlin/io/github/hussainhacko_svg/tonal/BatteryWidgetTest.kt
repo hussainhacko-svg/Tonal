@@ -1,5 +1,7 @@
 package io.github.hussainhacko_svg.tonal
 
+import android.os.Parcelable
+import android.util.SparseArray
 import android.view.View
 import android.widget.ProgressBar
 import androidx.compose.ui.unit.DpSize
@@ -67,6 +69,21 @@ class BatteryWidgetTest {
         val battery: Battery? = BatteryMonitor.current
         assertNotNull(battery)
         assertEquals(battery!!.percent, root.findViewById<ProgressBar>(R.id.battery_progress).progress)
+    }
+
+    /** Launchers save and restore the state of views, which must not bring back another level. */
+    @Test
+    fun launchersCannotRestoreAnotherLevel() {
+        for (look in listOf(BatteryLook.Ring, BatteryLook.Bar)) {
+            for (size in listOf(DpSize(160.dp, 70.dp), DpSize(150.dp, 170.dp))) {
+                BatteryMonitor.read = { Battery(40, PowerState.OnBattery) }
+                val old = render(BatteryWidget(), BatteryWidgetOptions(look = look), size)
+                BatteryMonitor.read = { Battery(90, PowerState.OnBattery) }
+                val new = render(BatteryWidget(), BatteryWidgetOptions(look = look), size)
+                onMain { new.restoreHierarchyState(SparseArray<Parcelable>().also(old::saveHierarchyState)) }
+                assertEquals("$look at $size", 90, new.findViewById<ProgressBar>(R.id.battery_progress).progress)
+            }
+        }
     }
 
     private companion object {
