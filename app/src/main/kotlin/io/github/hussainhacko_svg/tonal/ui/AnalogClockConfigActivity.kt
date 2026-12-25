@@ -17,13 +17,17 @@ class AnalogClockConfigActivity : WidgetConfigActivity<AnalogClockOptions>(
     readOptions = AnalogClockOptions::from,
 ) {
     @Composable
-    override fun OwnOptions(options: AnalogClockOptions, onChange: (AnalogClockOptions) -> Unit) {
+    override fun lookPicture(options: AnalogClockOptions) = painterResource(options.face.drawing ?: options.hands.picture)
+
+    @Composable
+    override fun OwnOptions(panel: Panel, options: AnalogClockOptions, onChange: (AnalogClockOptions) -> Unit) {
         LookOption(
             title = R.string.option_face,
             choices = ClockFace.entries,
             selected = options.face,
             label = { it.label },
             picture = { painterResource(it.drawing ?: R.drawable.clock_pick_hands_standard) },
+            style = options.style,
         ) {
             onChange(options.copy(face = it))
         }
@@ -33,6 +37,7 @@ class AnalogClockConfigActivity : WidgetConfigActivity<AnalogClockOptions>(
             selected = options.hands,
             label = { it.label },
             picture = { painterResource(it.picture) },
+            style = options.style,
         ) {
             onChange(options.copy(hands = it))
         }
@@ -42,6 +47,7 @@ class AnalogClockConfigActivity : WidgetConfigActivity<AnalogClockOptions>(
             selected = options.markers,
             label = { it.label },
             picture = { painterResource(if (it == ClockMarkers.Numbers) R.drawable.clock_pick_numbers else it.dial) },
+            style = options.style,
         ) {
             onChange(options.copy(markers = it))
         }

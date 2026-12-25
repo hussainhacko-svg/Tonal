@@ -28,7 +28,6 @@
     <string name="gradient_across">أفقي</string>
     <string name="gradient_diagonal">قطري</string>
     <string name="option_second_color">اللون الثاني</string>
-    <string name="option_font">الخط</string>
     <string name="font_phone">خط الهاتف</string>
     <string name="font_heavy">عريض</string>
     <string name="font_light">خفيف</string>
@@ -176,9 +175,7 @@
     <string name="next">متابعة</string>
     <string name="back">رجوع</string>
     <string name="settings">الإعدادات</string>
-    <string name="settings_new_widgets">نمط الأدوات الجديدة</string>
     <string name="settings_new_widgets_text">تبدأ الأدوات الجديدة بهذا النمط. تحتفظ الأدوات الموجودة بنمطها.</string>
-    <string name="settings_edit_style">تعديل النمط</string>
     <string name="settings_language">اللغة</string>
     <string name="settings_language_text">يتبع Tonal لغة هاتفك ما لم تختر لغة أخرى.</string>
     <string name="settings_change_language">تغيير اللغة</string>
@@ -195,10 +192,6 @@
     <string name="license_gpl">ترخيص التطبيق: GPL 3.0</string>
     <string name="license_apache">ترخيص المكتبات: Apache 2.0</string>
     <string name="version">الإصدار %1$s</string>
-    <string name="category_all">الكل</string>
-    <string name="category_time">الوقت والتاريخ</string>
-    <string name="category_weather">الطقس</string>
-    <string name="choose_style">اختيار نمط</string>
     <string name="ready_styles">أنماط جاهزة</string>
     <string name="sizes_from_1x1">المقاسات من 1×1 إلى عرض الشاشة</string>
     <string name="sizes_from_2x2">المقاسات من 2×2 إلى عرض الشاشة</string>
@@ -210,14 +203,6 @@
     <string name="style_rose">وردي</string>
     <string name="style_lemon">ليموني</string>
     <string name="style_paper">ورقي</string>
-    <plurals name="looks">
-        <item quantity="zero">%d مظهر</item>
-        <item quantity="one">مظهر واحد</item>
-        <item quantity="two">مظهران</item>
-        <item quantity="few">%d مظاهر</item>
-        <item quantity="many">%d مظهرًا</item>
-        <item quantity="other">%d مظهر</item>
-    </plurals>
     <string name="calendar_name">التقويم</string>
     <string name="calendar_description">الشهر كاملًا مع تمييز اليوم الحالي</string>
     <string name="calendar_look_month">شهر</string>
@@ -231,4 +216,10 @@
     <string name="first_day_sunday">الأحد</string>
     <string name="first_day_monday">الاثنين</string>
     <string name="calendar_looks_note">عندما لا تتسع الأداة لشهر كامل، تعرض هذا الأسبوع أو اليوم فقط.</string>
+    <string name="tab_widgets">الأدوات</string>
+    <string name="my_style">نمطي</string>
+    <string name="text_sample">أب</string>
+    <string name="discard_title">تجاهل التغييرات؟</string>
+    <string name="discard">تجاهل</string>
+    <string name="keep_editing">متابعة التعديل</string>
 </resources>

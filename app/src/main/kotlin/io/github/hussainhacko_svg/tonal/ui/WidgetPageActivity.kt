@@ -6,8 +6,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,12 +23,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -104,13 +105,12 @@ private fun WidgetPage(kind: WidgetKind, onBack: () -> Unit) {
     val options = presets[chosen].options
 
     val header = @Composable { modifier: Modifier ->
-        PreviewBackdrop(options.style, onBack, modifier) {
-            WidgetPreview(widget, remember(options) { options.toPreferences() }, kind.placedSize, Modifier.padding(bottom = 12.dp))
+        PreviewCard(options.style, modifier) {
+            WidgetPreview(widget, remember(options) { options.toPreferences() }, kind.placedSize, Modifier.padding(vertical = 20.dp))
         }
     }
     val details = @Composable { modifier: Modifier ->
         Column(modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(kind.title), style = MaterialTheme.typography.headlineMedium)
             Text(
                 text = stringResource(kind.description),
                 style = MaterialTheme.typography.bodyLarge,
@@ -123,7 +123,7 @@ private fun WidgetPage(kind: WidgetKind, onBack: () -> Unit) {
             )
             Text(
                 text = stringResource(R.string.ready_styles),
-                modifier = Modifier.padding(top = 20.dp, bottom = 8.dp).semantics { heading() },
+                modifier = Modifier.padding(top = 16.dp, bottom = 8.dp).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
             PresetGrid(kind, presets, chosen) { chosen = it }
@@ -137,31 +137,35 @@ private fun WidgetPage(kind: WidgetKind, onBack: () -> Unit) {
             if (unsupported) Text(stringResource(R.string.add_unsupported), style = MaterialTheme.typography.bodyMedium)
             Button(
                 onClick = { scope.launch { unsupported = !requestPin(context, kind, options, kind.placedSize) } },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
             ) {
                 Text(stringResource(R.string.add_to_home_screen), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
     Surface(color = MaterialTheme.colorScheme.surface) {
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-            if (isLow) {
-                Row {
-                    header(Modifier.width(332.dp).fillMaxHeight().verticalScroll(rememberScrollState()))
-                    Column(Modifier.weight(1f).statusBarsPadding()) {
-                        details(Modifier.weight(1f).verticalScroll(rememberScrollState()))
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))) {
+            WidgetTopBar(stringResource(kind.title), onBack)
+            BoxWithConstraints(Modifier.weight(1f)) {
+                if (isLow) {
+                    Row {
+                        Column(Modifier.width(332.dp).fillMaxHeight().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 12.dp, bottom = 12.dp)) {
+                            header(Modifier.fillMaxWidth())
+                        }
+                        Column(Modifier.weight(1f)) {
+                            details(Modifier.weight(1f).verticalScroll(rememberScrollState()))
+                            add()
+                        }
+                    }
+                } else {
+                    Column {
+                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                            header(Modifier.fillMaxWidth().padding(horizontal = 12.dp))
+                            details(Modifier)
+                        }
                         add()
                     }
                 }
-            } else {
-                Column {
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        header(Modifier.fillMaxWidth())
-                        details(Modifier)
-                    }
-                    add()
-                }
-                StatusBarBackdrop(options.style)
             }
         }
     }
@@ -188,26 +192,22 @@ private fun PresetGrid(kind: WidgetKind, presets: List<WidgetPreset>, chosen: In
 
 @Composable
 private fun Preset(kind: WidgetKind, preset: WidgetPreset, isChosen: Boolean, width: Dp, modifier: Modifier, onClick: () -> Unit) {
-    val shape = MaterialTheme.shapes.extraLarge
-    Surface(
-        modifier = modifier.padding(3.dp).clip(shape).selectable(isChosen, role = Role.RadioButton, onClick = onClick),
-        shape = shape,
-        // Sets the lightest and darkest styles apart from the screen.
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = if (isChosen) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
+    val colors = MaterialTheme.colorScheme
+    val ring = RoundedCornerShape(27.dp)
+    Column(
+        modifier = modifier.clip(ring).selectable(isChosen, role = Role.RadioButton, onClick = onClick).padding(3.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+        // The thin line sets the lightest and darkest styles apart from the screen.
+        Box(Modifier.border(if (isChosen) 3.dp else 1.dp, if (isChosen) colors.primary else colors.outlineVariant, ring).padding(6.dp)) {
             WidgetPreview(
                 widget = remember { kind.newWidget() },
                 state = remember(preset) { preset.options.toPreferences() },
                 size = kind.placedSize,
-                scale = ((width - 18.dp) / kind.placedSize.width).coerceAtMost(0.8f),
+                scale = ((width - 20.dp) / kind.placedSize.width).coerceAtMost(0.8f),
             )
-            Text(stringResource(preset.name), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         }
+        Text(stringResource(preset.name), Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }

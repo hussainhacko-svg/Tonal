@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
@@ -26,14 +27,17 @@ class BatteryWidgetConfigActivity : WidgetConfigActivity<BatteryWidgetOptions>(
     readOptions = BatteryWidgetOptions::from,
 ) {
     @Composable
-    override fun OwnOptions(options: BatteryWidgetOptions, onChange: (BatteryWidgetOptions) -> Unit) {
-        val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+    override fun lookPicture(options: BatteryWidgetOptions) = picture(options.look)
+
+    @Composable
+    override fun OwnOptions(panel: Panel, options: BatteryWidgetOptions, onChange: (BatteryWidgetOptions) -> Unit) {
         LookOption(
             title = null,
             choices = BatteryLook.entries,
             selected = options.look,
             label = { it.label },
-            picture = { look -> remember(look, mirrored) { BitmapPainter(batteryLookPicture(look, mirrored).asImageBitmap()) } },
+            picture = { picture(it) },
+            style = options.style,
         ) {
             onChange(options.copy(look = it))
         }
@@ -47,4 +51,10 @@ class BatteryWidgetConfigActivity : WidgetConfigActivity<BatteryWidgetOptions>(
     }
 
     override fun onSaved() = BatteryWork.sync(this)
+}
+
+@Composable
+private fun picture(look: BatteryLook): Painter {
+    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+    return remember(look, mirrored) { BitmapPainter(batteryLookPicture(look, mirrored).asImageBitmap()) }
 }

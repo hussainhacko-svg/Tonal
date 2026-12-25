@@ -33,18 +33,28 @@ abstract class WeatherConfigActivity<T : WeatherOptions<T>>(
     @StringRes title: Int,
     readOptions: (Preferences) -> T,
 ) : WidgetConfigActivity<T>(widget, receiver, title, readOptions) {
-    override val ownTab = R.string.category_weather
+    override val ownPanels = listOf(Panel.Place, Panel.Look)
+
+    override fun place(options: T) = options.place
 
     @Composable
-    override fun OwnOptions(options: T, onChange: (T) -> Unit) {
-        PlaceOption(options.place) { onChange(options.withPlace(it)) }
-        ChoiceOption(R.string.option_unit, TemperatureUnit.entries, options.unit, { it.label }) {
-            onChange(options.withUnit(it))
+    override fun OwnOptions(panel: Panel, options: T, onChange: (T) -> Unit) {
+        if (panel == Panel.Place) {
+            PlaceOption(options.place) { onChange(options.withPlace(it)) }
+            ChoiceOption(R.string.option_unit, TemperatureUnit.entries, options.unit, { it.label }) {
+                onChange(options.withUnit(it))
+            }
+            return
         }
+        LookOptions(options, onChange)
         ChoiceOption(R.string.option_pictures, WeatherPictures.entries, options.pictures, { it.label }) {
             onChange(options.withPictures(it))
         }
     }
+
+    /** Choices about the look, besides the pictures. */
+    @Composable
+    protected abstract fun LookOptions(options: T, onChange: (T) -> Unit)
 
     /** The preview shows the real weather as soon as it is there. */
     @Composable
@@ -67,17 +77,20 @@ class CurrentWeatherConfigActivity : WeatherConfigActivity<CurrentWeatherOptions
     readOptions = CurrentWeatherOptions::from,
 ) {
     @Composable
-    override fun OwnOptions(options: CurrentWeatherOptions, onChange: (CurrentWeatherOptions) -> Unit) {
+    override fun lookPicture(options: CurrentWeatherOptions) = painterResource(options.look.picture)
+
+    @Composable
+    override fun LookOptions(options: CurrentWeatherOptions, onChange: (CurrentWeatherOptions) -> Unit) {
         LookOption(
-            title = R.string.option_battery_look,
+            title = null,
             choices = WeatherLook.entries,
             selected = options.look,
             label = { it.label },
             picture = { painterResource(it.picture) },
+            style = options.style,
         ) {
             onChange(options.copy(look = it))
         }
-        super.OwnOptions(options, onChange)
     }
 }
 
@@ -96,8 +109,7 @@ class ForecastConfigActivity : WeatherConfigActivity<ForecastOptions>(
     readOptions = ForecastOptions::from,
 ) {
     @Composable
-    override fun OwnOptions(options: ForecastOptions, onChange: (ForecastOptions) -> Unit) {
-        super.OwnOptions(options, onChange)
+    override fun LookOptions(options: ForecastOptions, onChange: (ForecastOptions) -> Unit) {
         ChoiceOption(R.string.option_forecast, ForecastContent.entries, options.content, { it.label }) {
             onChange(options.copy(content = it))
         }
