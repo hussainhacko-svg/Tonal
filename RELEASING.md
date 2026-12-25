@@ -14,6 +14,6 @@
 
 1. Work through "Before a release" in [RULES.md](RULES.md).
 2. Set `versionCode` and `versionName` in `app/build.gradle.kts`, and add `fastlane/metadata/android/*/changelogs/<versionCode>.txt`.
-3. Build with `./gradlew clean testDebugUnitTest lintDebug assembleRelease`. The APK in `app/build/outputs/apk/release` is unsigned.
+3. Build with `./gradlew clean testDebugUnitTest lintDebug assembleRelease --no-build-cache`. Without the last option, Gradle can reuse saved results from earlier work, and the APK may differ from one built from scratch. The APK in `app/build/outputs/apk/release` is unsigned.
 4. Sign it with `apksigner sign --ks <key file> --out Tonal.apk app-release-unsigned.apk`, install it and try every widget.
 5. Tag the commit, publish the APK on GitHub, then submit the app to F-Droid. The store texts are in `fastlane`; screenshots are still missing.
