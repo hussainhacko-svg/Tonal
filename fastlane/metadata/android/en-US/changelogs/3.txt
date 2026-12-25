@@ -1,0 +1,5 @@
+New:
+- Calendar widget with five looks and eight ready-made styles.
+- Pictures in the app appear faster, and saving is quicker.
+- Refined home screen, style pages, setup screens and settings.
+- Fixed: a new widget could lose the colors of its ready-made style.
