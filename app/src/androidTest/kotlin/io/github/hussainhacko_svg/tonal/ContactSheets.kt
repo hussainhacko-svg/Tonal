@@ -23,6 +23,9 @@ import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryMonitor
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidget
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidgetOptions
 import io.github.hussainhacko_svg.tonal.widgets.battery.PowerState
+import io.github.hussainhacko_svg.tonal.widgets.calendar.CalendarLook
+import io.github.hussainhacko_svg.tonal.widgets.calendar.CalendarOptions
+import io.github.hussainhacko_svg.tonal.widgets.calendar.CalendarWidget
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.ClockFace
@@ -111,6 +114,14 @@ class ContactSheets {
         ForecastOptions(BLUE, content = ForecastContent.Days),
         ForecastOptions(content = ForecastContent.Hours),
         ForecastOptions(pictures = WeatherPictures.Color),
+    )
+
+    @Test
+    fun calendar() = draw(
+        "calendar",
+        SMALL_SIZES + listOf(DpSize(150.dp, 170.dp), DpSize(320.dp, 90.dp), DpSize(320.dp, 170.dp), DpSize(320.dp, 250.dp)),
+        { CalendarWidget() },
+        *CalendarLook.entries.flatMap { listOf(CalendarOptions(look = it), CalendarOptions(BLUE, it)) }.toTypedArray(),
     )
 
     private fun draw(name: String, sizes: List<DpSize>, widget: () -> GlanceAppWidget, vararg options: WidgetOptions<*>) {

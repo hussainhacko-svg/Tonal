@@ -63,6 +63,17 @@ class WidgetStyleTest {
     }
 
     @Test
+    fun textIsReadableOnTheAccentColor() {
+        for (style in allStyles.flatMap { listOf(it, it.copy(opacity = 0)) }) {
+            val pair = style.shownAccent.grade to style.onAccent.grade
+            assertTrue("$style", WidgetColor.isReadable(pair.first, pair.second))
+            if (style.swapsInDark) {
+                assertTrue("$style in dark mode", WidgetColor.isReadable(WidgetColor.darkGrade(pair.first), WidgetColor.darkGrade(pair.second)))
+            }
+        }
+    }
+
+    @Test
     fun everyBackgroundOffersSeveralTextGrades() {
         for (style in allStyles) assertTrue("$style", style.textGrades.isNotEmpty())
     }

@@ -1,18 +1,22 @@
 package io.github.hussainhacko_svg.tonal.ui
 
 import androidx.annotation.StringRes
-import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.design.ColorFamily
 import io.github.hussainhacko_svg.tonal.design.WidgetColor
 import io.github.hussainhacko_svg.tonal.design.WidgetFont
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
+import io.github.hussainhacko_svg.tonal.widgets.TonalWidget
 import io.github.hussainhacko_svg.tonal.widgets.WidgetOptions
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryLook
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidget
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidgetOptions
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidgetReceiver
+import io.github.hussainhacko_svg.tonal.widgets.calendar.CalendarLook
+import io.github.hussainhacko_svg.tonal.widgets.calendar.CalendarOptions
+import io.github.hussainhacko_svg.tonal.widgets.calendar.CalendarReceiver
+import io.github.hussainhacko_svg.tonal.widgets.calendar.CalendarWidget
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClockReceiver
@@ -61,31 +65,41 @@ enum class WidgetKind(
     @param:StringRes val title: Int,
     @param:StringRes val description: Int,
     val category: WidgetCategory,
-    /** How many looks people can choose from, if that is what sets its versions apart. */
+    /** How many looks people can choose from, if there are several. */
     val looks: Int?,
 ) {
     DigitalClock(DigitalClockReceiver::class.java, R.string.digital_clock_name, R.string.digital_clock_description, WidgetCategory.Time, DigitalLook.entries.size),
     AnalogClock(AnalogClockReceiver::class.java, R.string.analog_clock_name, R.string.analog_clock_description, WidgetCategory.Time, ClockFace.entries.size),
     Battery(BatteryWidgetReceiver::class.java, R.string.battery_name, R.string.battery_description, WidgetCategory.Battery, BatteryLook.entries.size),
     CurrentWeather(CurrentWeatherReceiver::class.java, R.string.current_weather_name, R.string.current_weather_description, WidgetCategory.Weather, WeatherLook.entries.size),
-    Date(DateWidgetReceiver::class.java, R.string.date_name, R.string.date_description, WidgetCategory.Time, 1),
+    Date(DateWidgetReceiver::class.java, R.string.date_name, R.string.date_description, WidgetCategory.Time, null),
+    Calendar(CalendarReceiver::class.java, R.string.calendar_name, R.string.calendar_description, WidgetCategory.Time, CalendarLook.entries.size),
     Forecast(ForecastReceiver::class.java, R.string.forecast_name, R.string.forecast_description, WidgetCategory.Weather, null),
     ;
 
-    fun newWidget(): GlanceAppWidget = when (this) {
+    /** Placed over the whole width, and shown that way in the app. */
+    val isWide: Boolean get() = this == Calendar || this == Forecast
+
+    fun newWidget(): TonalWidget = when (this) {
         DigitalClock -> DigitalClock()
         AnalogClock -> AnalogClock()
         Battery -> BatteryWidget()
         CurrentWeather -> CurrentWeatherWidget()
         Date -> DateWidget()
+        Calendar -> CalendarWidget()
         Forecast -> ForecastWidget()
     }
 
-    /** What the home screen of the app shows. [style] is the one that new widgets start with. */
+    /**
+     * What the home screen of the app shows. [style] is the one that new widgets start with. The
+     * others are wallpaper colors too, so that the widgets look like one set.
+     */
     fun cover(style: WidgetStyle): WidgetOptions<*> = when (this) {
         DigitalClock -> DigitalClockOptions(style, look = DigitalLook.LargeHours)
-        Battery -> BatteryWidgetOptions(ReadyStyle.Clay.style, BatteryLook.Fill)
-        CurrentWeather -> CurrentWeatherOptions(WidgetStyle(WidgetColor(ColorFamily.Teal, 90)), pictures = WeatherPictures.Color)
+        Battery -> BatteryWidgetOptions(WidgetStyle(WidgetColor(ColorFamily.WallpaperTertiary, 90)), BatteryLook.Fill, showStatus = false)
+        CurrentWeather -> CurrentWeatherOptions(WidgetStyle(WidgetColor(ColorFamily.WallpaperPrimary, 30)), pictures = WeatherPictures.Color)
+        Date -> DateWidgetOptions(WidgetStyle(WidgetColor(ColorFamily.WallpaperSecondary, 90)))
+        Calendar -> CalendarOptions(style, CalendarLook.Split)
         else -> plain(style)
     }
 
@@ -99,6 +113,7 @@ enum class WidgetKind(
         Battery -> BatteryWidgetOptions(style)
         CurrentWeather -> CurrentWeatherOptions(style)
         Date -> DateWidgetOptions(style)
+        Calendar -> CalendarOptions(style)
         Forecast -> ForecastOptions(style)
     }
 
@@ -144,6 +159,16 @@ enum class WidgetKind(
                 },
             )
             Date -> DateWidgetOptions(style)
+            Calendar -> CalendarOptions(
+                style,
+                when (ready) {
+                    ReadyStyle.Clay, ReadyStyle.Rose -> CalendarLook.Split
+                    ReadyStyle.DeepSea, ReadyStyle.Moss -> CalendarLook.Tiles
+                    ReadyStyle.Night -> CalendarLook.Dots
+                    ReadyStyle.Lemon -> CalendarLook.Week
+                    ReadyStyle.Paper -> CalendarLook.Month
+                },
+            )
             Forecast -> ForecastOptions(
                 style,
                 pictures = if (ready in listOf(ReadyStyle.Rose, ReadyStyle.Lemon)) WeatherPictures.Plain else WeatherPictures.Color,

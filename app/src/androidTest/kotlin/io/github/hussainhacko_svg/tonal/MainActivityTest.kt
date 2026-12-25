@@ -31,7 +31,7 @@ class MainActivityTest {
     @Test
     fun aCategoryShowsOnlyItsWidgets() {
         rule.onNodeWithText(rule.activity.getString(R.string.category_time)).performClick()
-        for (name in listOf(R.string.digital_clock_name, R.string.analog_clock_name, R.string.date_name)) {
+        for (name in listOf(R.string.digital_clock_name, R.string.analog_clock_name, R.string.date_name, R.string.calendar_name)) {
             rule.onNodeWithTag("gallery").performScrollToNode(hasText(rule.activity.getString(name)))
         }
         rule.onNodeWithText(rule.activity.getString(R.string.current_weather_name)).assertDoesNotExist()

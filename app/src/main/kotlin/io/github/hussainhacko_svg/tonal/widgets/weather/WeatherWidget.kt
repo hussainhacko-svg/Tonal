@@ -17,20 +17,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.core.net.toUri
 import androidx.datastore.preferences.core.Preferences
-import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.provideContent
-import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
+import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
+import androidx.glance.layout.size
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.data.Place
 import io.github.hussainhacko_svg.tonal.data.WeatherRecord
@@ -42,7 +38,7 @@ import io.github.hussainhacko_svg.tonal.design.WidgetAlignment
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.design.WidgetSurface
 import io.github.hussainhacko_svg.tonal.widgets.AppLocale
-import io.github.hussainhacko_svg.tonal.widgets.loadWidgetState
+import io.github.hussainhacko_svg.tonal.widgets.TonalWidget
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.time.Instant
@@ -67,32 +63,31 @@ private val SAMPLE_PLACE = Place.at(name = null, 0.0, 0.0)
 abstract class WeatherWidget<T : WeatherOptions<T>>(
     private val configActivity: String,
     private val readOptions: (Preferences) -> T,
-) : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Exact
-
+) : TonalWidget() {
     /** Draws weather that is known. [space] is the room inside the widget's padding. */
     @Composable
     internal abstract fun Content(options: T, view: WeatherView.Ready, texts: WeatherTexts, space: DpSize)
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val initialState = loadWidgetState(context, id)
-        val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
+    override suspend fun content(context: Context, appWidgetId: Int?): @Composable (Preferences) -> Unit {
         val store = WeatherStore(context)
         // For every place, because the widget may switch to another one while it is being drawn.
         val initialRecords = store.records().first()
         AppLocale.refresh(context)
         WeatherClock.refresh()
-        provideContent {
-            val state = currentState<Preferences>().takeIf { it.asMap().isNotEmpty() } ?: initialState
+        return { state ->
             val options = readOptions(state)
             val place = options.place
-            val record by remember(place) { place?.let(store::record) ?: flowOf(null) }
-                .collectAsState(place?.let { initialRecords[it.key] })
+            val initialRecord = place?.let { initialRecords[it.key] }
+            val record = if (appWidgetId == null) {
+                initialRecord
+            } else {
+                remember(place) { place?.let(store::record) ?: flowOf(null) }.collectAsState(initialRecord).value
+            }
             val view = weatherView(place, record, WeatherRepository.updating, WeatherClock.now)
             val hasNoPlace = view == WeatherView.NoPlace
             // A preview shows what the widget is for. Only a real widget can ask for a place.
-            val shown = if (hasNoPlace && appWidgetId <= 0 && previewsUseSample) sample(WeatherClock.now) else view
-            val onClick = if (hasNoPlace) openConfig(context, appWidgetId) else refreshIntent(context)
+            val shown = if (hasNoPlace && appWidgetId == null && previewsUseSample) sample(WeatherClock.now) else view
+            val onClick = if (hasNoPlace) openConfig(context, appWidgetId ?: 0) else refreshIntent(context)
             WeatherContent(options, shown, onClick, AppLocale.current)
         }
     }
@@ -107,7 +102,7 @@ abstract class WeatherWidget<T : WeatherOptions<T>>(
                 is WeatherView.Ready -> CompositionLocalProvider(LocalWeatherPictures provides options.pictures) {
                     Content(options, view, WeatherTexts(context, locale, options, view), space)
                 }
-                WeatherView.NoPlace -> Message(R.string.weather_no_place, options.style, space, locale)
+                WeatherView.NoPlace -> Message(R.string.weather_no_place, options.style, space, locale, maxLines = 2)
                 WeatherView.Loading -> Message(R.string.loading, options.style, space, locale, maxLines = 1)
                 WeatherView.Unavailable -> Message(R.string.weather_unavailable, options.style, space, locale)
             }
@@ -138,13 +133,13 @@ abstract class WeatherWidget<T : WeatherOptions<T>>(
 @Composable
 private fun Message(@StringRes message: Int, style: WidgetStyle, space: DpSize, locale: Locale, maxLines: Int = 3) {
     // Limited, because text fills its space and a message should not shout.
+    val picture = when (message) {
+        R.string.weather_no_place -> R.drawable.ic_place
+        R.string.weather_unavailable -> R.drawable.ic_retry
+        else -> null
+    }
     if (space.width < MIN_MESSAGE_WIDTH) {
         // Words would be cut off. Tapping does what the picture shows.
-        val picture = when (message) {
-            R.string.weather_no_place -> R.drawable.ic_place
-            R.string.weather_unavailable -> R.drawable.ic_retry
-            else -> null
-        }
         if (picture == null) {
             // Text fills its space, so without a limit the dots would be wider than the widget.
             Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
@@ -155,8 +150,21 @@ private fun Message(@StringRes message: Int, style: WidgetStyle, space: DpSize, 
         }
         return
     }
-    val height = min(space.height, 24.dp * maxLines)
-    Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+    val isRoomy = picture != null && space.height >= 100.dp
+    val height = min(space.height, (if (isRoomy) 20.dp else 24.dp) * maxLines)
+    Column(
+        modifier = GlanceModifier.fillMaxSize(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalAlignment = when (style.alignment) {
+            WidgetAlignment.Start -> Alignment.Start
+            WidgetAlignment.Center -> Alignment.CenterHorizontally
+            WidgetAlignment.End -> Alignment.End
+        },
+    ) {
+        if (isRoomy) {
+            StyledIcon(picture, style, style.shownAccent, GlanceModifier.size(32.dp))
+            Spacer(GlanceModifier.height(4.dp))
+        }
         StyledText(
             text = LocalContext.current.getString(message),
             style = style,

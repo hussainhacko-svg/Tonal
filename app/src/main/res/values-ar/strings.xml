@@ -14,10 +14,10 @@
     <string name="date_name">التاريخ</string>
     <string name="date_description">يوم الأسبوع واليوم والشهر</string>
     <string name="option_show_weekday">إظهار يوم الأسبوع</string>
+    <string name="tab_content">المحتوى</string>
     <string name="tab_background">اللون</string>
     <string name="tab_text">النص</string>
     <string name="tab_shape">الشكل</string>
-    <string name="option_color">اللون</string>
     <string name="option_shade">الدرجة</string>
     <string name="color_auto">تلقائي</string>
     <string name="option_adapt_dark">تعتيم في الوضع الداكن</string>
@@ -196,7 +196,7 @@
     <string name="license_apache">ترخيص المكتبات: Apache 2.0</string>
     <string name="version">الإصدار %1$s</string>
     <string name="category_all">الكل</string>
-    <string name="category_time">الوقت</string>
+    <string name="category_time">الوقت والتاريخ</string>
     <string name="category_weather">الطقس</string>
     <string name="choose_style">اختيار نمط</string>
     <string name="ready_styles">أنماط جاهزة</string>
@@ -218,4 +218,17 @@
         <item quantity="many">%d مظهرًا</item>
         <item quantity="other">%d مظهر</item>
     </plurals>
+    <string name="calendar_name">التقويم</string>
+    <string name="calendar_description">الشهر كاملًا مع تمييز اليوم الحالي</string>
+    <string name="calendar_look_month">شهر</string>
+    <string name="calendar_look_split">اليوم والشهر</string>
+    <string name="calendar_look_tiles">مربعات</string>
+    <string name="calendar_look_week">أسبوع</string>
+    <string name="calendar_look_dots">نقاط</string>
+    <string name="option_first_day">بداية الأسبوع</string>
+    <string name="first_day_auto">تلقائي</string>
+    <string name="first_day_saturday">السبت</string>
+    <string name="first_day_sunday">الأحد</string>
+    <string name="first_day_monday">الاثنين</string>
+    <string name="calendar_looks_note">عندما لا تتسع الأداة لشهر كامل، تعرض هذا الأسبوع أو اليوم فقط.</string>
 </resources>

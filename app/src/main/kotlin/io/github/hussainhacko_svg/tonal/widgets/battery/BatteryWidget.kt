@@ -14,14 +14,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.core.text.layoutDirection
 import androidx.datastore.preferences.core.Preferences
-import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
 import androidx.glance.appwidget.AndroidRemoteViews
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.provideContent
-import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -38,7 +33,7 @@ import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.design.WidgetSurface
 import io.github.hussainhacko_svg.tonal.design.setStyledText
 import io.github.hussainhacko_svg.tonal.widgets.AppLocale
-import io.github.hussainhacko_svg.tonal.widgets.loadWidgetState
+import io.github.hussainhacko_svg.tonal.widgets.TonalWidget
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -56,17 +51,11 @@ private val GAP = 8.dp
 /** The least width for text beside the ring. */
 private val MIN_SIDE = 40.dp
 
-class BatteryWidget : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Exact
-
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val initial = loadWidgetState(context, id)
+class BatteryWidget : TonalWidget() {
+    override suspend fun content(context: Context, appWidgetId: Int?): @Composable (Preferences) -> Unit {
         AppLocale.refresh(context)
         BatteryMonitor.refresh(context)
-        provideContent {
-            val state = currentState<Preferences>().takeIf { it.asMap().isNotEmpty() } ?: initial
-            BatteryContent(BatteryWidgetOptions.from(state), BatteryMonitor.current, AppLocale.current)
-        }
+        return { state -> BatteryContent(BatteryWidgetOptions.from(state), BatteryMonitor.current, AppLocale.current) }
     }
 }
 
@@ -102,7 +91,11 @@ private fun BatteryContent(options: BatteryWidgetOptions, battery: Battery?, loc
         val sideStatus = status.takeIf { textHeight >= MIN_LINE * 3 }
         when {
             look != BatteryLook.Ring -> AndroidRemoteViews(
-                remoteViews = lines(context, style, battery, percent, sideStatus, look == BatteryLook.Bar),
+                remoteViews = lines(context, style, battery, percent, sideStatus, look == BatteryLook.Bar).apply {
+                    // In a tall widget, a short word would become as large as the percentage.
+                    val spare = ((space.height - 90.dp).value * 0.1f * context.resources.displayMetrics.density).toInt().coerceAtLeast(0)
+                    setViewPadding(R.id.battery_status, 0, spare, 0, spare)
+                },
                 modifier = GlanceModifier.fillMaxSize(),
             )
             space.isWide -> Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {

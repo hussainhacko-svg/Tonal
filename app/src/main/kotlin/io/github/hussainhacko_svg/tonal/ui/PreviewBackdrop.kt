@@ -56,7 +56,7 @@ internal fun WidgetStyle.backdropGrade(isDark: Boolean): Int {
 internal val BoxWithConstraintsScope.isLow: Boolean get() = maxWidth > maxHeight && maxWidth >= 600.dp
 
 @Composable
-private fun backdropColor(style: WidgetStyle): WidgetColor = style.background.withGrade(style.backdropGrade(isSystemInDarkTheme()))
+internal fun backdropColor(style: WidgetStyle): WidgetColor = style.background.withGrade(style.backdropGrade(isSystemInDarkTheme()))
 
 /** Stays behind the status bar when the backdrop scrolls away, so that nothing shows through it. */
 @Composable

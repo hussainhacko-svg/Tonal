@@ -32,7 +32,7 @@ suspend fun requestPin(context: Context, kind: WidgetKind, options: WidgetOption
     val manager = AppWidgetManager.getInstance(context)
     if (!manager.isRequestPinAppWidgetSupported) return false
     // Glance can ask by itself, but draws the picture for the launcher at the smallest size.
-    val preview = composeWidget(context, kind.newWidget(), options.toPreferences(), previewSize)
+    val preview = kind.newWidget().picture(context, options.toPreferences(), previewSize)
     return manager.requestPinAppWidget(
         ComponentName(context, kind.receiver),
         Bundle().apply { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, preview) },

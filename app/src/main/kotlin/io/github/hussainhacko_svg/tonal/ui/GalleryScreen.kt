@@ -102,7 +102,7 @@ fun GalleryScreen(modifier: Modifier = Modifier) {
             items(
                 items = kinds,
                 key = { it },
-                span = { GridItemSpan(if (it == WidgetKind.Forecast) 2.coerceAtMost(maxLineSpan) else 1) },
+                span = { GridItemSpan(if (it.isWide) 2.coerceAtMost(maxLineSpan) else 1) },
             ) { WidgetCard(it, style) { open(it) } }
         }
     }
@@ -192,13 +192,17 @@ private fun WidgetCard(kind: WidgetKind, style: WidgetStyle, onClick: () -> Unit
             WidgetPreview(
                 widget = remember { kind.newWidget() },
                 state = remember(style) { kind.cover(style).toPreferences() },
-                size = DpSize(maxWidth.coerceAtMost(400.dp), if (kind == WidgetKind.Forecast) 190.dp else 150.dp),
+                size = DpSize(maxWidth.coerceAtMost(400.dp), when (kind) {
+                    WidgetKind.Calendar -> 200.dp
+                    WidgetKind.Forecast -> 170.dp
+                    else -> 150.dp
+                }),
             )
         }
         Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
             Text(stringResource(kind.title), style = MaterialTheme.typography.titleMedium)
             Text(
-                text = kind.looks?.let { pluralStringResource(R.plurals.looks, it, it) } ?: stringResource(R.string.forecast_both),
+                text = kind.looks?.let { pluralStringResource(R.plurals.looks, it, it) } ?: stringResource(if (kind == WidgetKind.Forecast) R.string.forecast_both else kind.description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
