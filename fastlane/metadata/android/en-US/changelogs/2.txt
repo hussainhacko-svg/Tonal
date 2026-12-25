@@ -1,0 +1,5 @@
+New:
+- Sizes from 1x1 to full width. The forecast starts at 2x2.
+- More looks for the clocks, battery and current weather.
+- A page for each widget with eight ready-made styles.
+- New app design and icon.
