@@ -121,19 +121,23 @@ data class WidgetStyle(
      * is readable on it, in dark mode too. The only exception is a clear background with light and
      * dark text together, where it is the best compromise.
      */
-    val panel: WidgetColor
-        get() {
-            val texts = listOf(shownText.grade, shownAccent.grade)
-            fun contrast(grade: Int) = texts.minOf { text ->
-                val inDark = WidgetColor.contrast(WidgetColor.darkGrade(text), WidgetColor.darkGrade(grade))
-                WidgetColor.contrast(text, grade).let { if (swapsInDark) minOf(it, inDark) else it }
-            }
-            val grade = WidgetColor.GRADES.filter { it != background.grade && contrast(it) >= WidgetColor.READABLE }
-                .minByOrNull { abs(abs(it - background.grade) - PANEL_DISTANCE) }
-                ?: background.grade.takeIf { contrast(it) >= WidgetColor.READABLE }
-                ?: WidgetColor.GRADES.maxBy(::contrast)
-            return background.withGrade(grade)
+    val panel: WidgetColor get() = panel(PANEL_DISTANCE)
+
+    /** Like [panel], but as different from the background as the text allows, to be seen clearly. */
+    val strongPanel: WidgetColor get() = panel(STRONG_PANEL_DISTANCE)
+
+    private fun panel(distance: Int): WidgetColor {
+        val texts = listOf(shownText.grade, shownAccent.grade)
+        fun contrast(grade: Int) = texts.minOf { text ->
+            val inDark = WidgetColor.contrast(WidgetColor.darkGrade(text), WidgetColor.darkGrade(grade))
+            WidgetColor.contrast(text, grade).let { if (swapsInDark) minOf(it, inDark) else it }
         }
+        val grade = WidgetColor.GRADES.filter { it != background.grade && contrast(it) >= WidgetColor.READABLE }
+            .minByOrNull { abs(abs(it - background.grade) - distance) }
+            ?: background.grade.takeIf { contrast(it) >= WidgetColor.READABLE }
+            ?: WidgetColor.GRADES.maxBy(::contrast)
+        return background.withGrade(grade)
+    }
 
     /** Selects the drawing in widget_border.xml. */
     val borderLevel: Int
@@ -169,6 +173,7 @@ data class WidgetStyle(
 
         /** How many tones a panel ideally differs from the background. */
         private const val PANEL_DISTANCE = 9
+        private const val STRONG_PANEL_DISTANCE = 30
 
         private val BACKGROUND = stringPreferencesKey("background")
         private val GRADIENT = stringPreferencesKey("gradient")

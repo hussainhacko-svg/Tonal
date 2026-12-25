@@ -26,15 +26,20 @@ import io.github.hussainhacko_svg.tonal.widgets.battery.PowerState
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.ClockFace
+import io.github.hussainhacko_svg.tonal.widgets.clock.ClockHands
 import io.github.hussainhacko_svg.tonal.widgets.clock.ClockMarkers
+import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClock
+import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockOptions
+import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalLook
 import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherOptions
 import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherWidget
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastContent
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastOptions
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastWidget
+import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherLook
+import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherPictures
 import java.io.File
 import java.util.Locale
-import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -47,12 +52,23 @@ class ContactSheets {
     @Test
     fun analogClock() = draw(
         "analog",
-        listOf(DpSize(70.dp, 70.dp), DpSize(150.dp, 170.dp), DpSize(320.dp, 170.dp), DpSize(330.dp, 330.dp)),
+        SMALL_SIZES + listOf(DpSize(70.dp, 70.dp), DpSize(150.dp, 170.dp), DpSize(320.dp, 170.dp)),
         { AnalogClock() },
         AnalogClockOptions(),
         AnalogClockOptions(WidgetStyle(opacity = 0), ClockFace.Clover, ClockMarkers.Numbers, showSeconds = true),
         AnalogClockOptions(BLUE, ClockFace.Flower, ClockMarkers.Lines),
         AnalogClockOptions(face = ClockFace.Square, markers = ClockMarkers.Numbers),
+        AnalogClockOptions(face = ClockFace.Pill, markers = ClockMarkers.Quarters, hands = ClockHands.Bold),
+        AnalogClockOptions(BLUE, ClockFace.Sun, ClockMarkers.Minutes, showSeconds = true, hands = ClockHands.Slim),
+        AnalogClockOptions(face = ClockFace.Circle, markers = ClockMarkers.Numbers, hands = ClockHands.Classic),
+    )
+
+    @Test
+    fun digitalClock() = draw(
+        "digital",
+        SMALL_SIZES + listOf(DpSize(150.dp, 170.dp), DpSize(320.dp, 90.dp), DpSize(320.dp, 170.dp)),
+        { DigitalClock() },
+        *DigitalLook.entries.map { DigitalClockOptions(look = it) }.toTypedArray(),
     )
 
     @Test
@@ -68,30 +84,33 @@ class ContactSheets {
 
     private fun drawBattery() = draw(
         "battery",
-        listOf(DpSize(40.dp, 40.dp), DpSize(70.dp, 90.dp), DpSize(120.dp, 40.dp), DpSize(180.dp, 90.dp), DpSize(150.dp, 170.dp), DpSize(320.dp, 170.dp)),
+        SMALL_SIZES + listOf(DpSize(70.dp, 90.dp), DpSize(150.dp, 170.dp), DpSize(320.dp, 90.dp)),
         { BatteryWidget() },
         BatteryWidgetOptions(),
         BatteryWidgetOptions(BLUE, BatteryLook.Bar),
         BatteryWidgetOptions(look = BatteryLook.Number),
+        *BatteryLook.entries.filter { it.isPicture }.flatMap { listOf(BatteryWidgetOptions(look = it), BatteryWidgetOptions(BLUE, it)) }.toTypedArray(),
     )
 
     @Test
     fun currentWeather() = draw(
         "current",
-        listOf(DpSize(110.dp, 40.dp), DpSize(150.dp, 90.dp), DpSize(110.dp, 110.dp), DpSize(150.dp, 170.dp), DpSize(320.dp, 170.dp)),
+        SMALL_SIZES + listOf(DpSize(110.dp, 40.dp), DpSize(150.dp, 170.dp), DpSize(320.dp, 170.dp)),
         { CurrentWeatherWidget() },
         CurrentWeatherOptions(),
         CurrentWeatherOptions(BLUE),
+        *WeatherLook.entries.map { CurrentWeatherOptions(look = it, pictures = WeatherPictures.Color) }.toTypedArray(),
     )
 
     @Test
     fun forecast() = draw(
         "forecast",
-        listOf(DpSize(200.dp, 90.dp), DpSize(320.dp, 170.dp), DpSize(330.dp, 380.dp)),
+        listOf(DpSize(110.dp, 110.dp), DpSize(130.dp, 220.dp), DpSize(200.dp, 90.dp), DpSize(320.dp, 170.dp), DpSize(330.dp, 380.dp)),
         { ForecastWidget() },
         ForecastOptions(),
         ForecastOptions(BLUE, content = ForecastContent.Days),
         ForecastOptions(content = ForecastContent.Hours),
+        ForecastOptions(pictures = WeatherPictures.Color),
     )
 
     private fun draw(name: String, sizes: List<DpSize>, widget: () -> GlanceAppWidget, vararg options: WidgetOptions<*>) {
@@ -114,8 +133,8 @@ class ContactSheets {
                     val configured = setting.context()
                     SystemLocale.current = setting.locale
                     var x = gap
-                    for (size in sizes) {
-                        val view: View = runBlocking { compose(widget(), option, size, configured) }.show(size, configured)
+                    for ((size, views) in composeAll(sizes) { compose(widget(), option, it, configured) }) {
+                        val view: View = views.show(size, configured)
                         onMain {
                             canvas.withTranslation(px(x).toFloat(), px(gap + row * (sizes.maxOf { it.height.value } + gap)).toFloat()) {
                                 scale(0.5f, 0.5f)

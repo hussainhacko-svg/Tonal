@@ -4,8 +4,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryLook
@@ -22,7 +27,14 @@ class BatteryWidgetConfigActivity : WidgetConfigActivity<BatteryWidgetOptions>(
 ) {
     @Composable
     override fun OwnOptions(options: BatteryWidgetOptions, onChange: (BatteryWidgetOptions) -> Unit) {
-        ChoiceOption(R.string.option_battery_look, BatteryLook.entries, options.look, { it.label }) {
+        val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+        LookOption(
+            title = R.string.option_battery_look,
+            choices = BatteryLook.entries,
+            selected = options.look,
+            label = { it.label },
+            picture = { look -> remember(look, mirrored) { BitmapPainter(batteryLookPicture(look, mirrored).asImageBitmap()) } },
+        ) {
             onChange(options.copy(look = it))
         }
         SwitchOption(R.string.option_show_status, options.showStatus) { onChange(options.copy(showStatus = it)) }

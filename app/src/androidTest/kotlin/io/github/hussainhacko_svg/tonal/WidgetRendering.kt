@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.text.format.DateFormat
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +15,7 @@ import android.widget.TextClock
 import android.widget.TextView
 import androidx.annotation.IdRes
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.compose
 import androidx.test.core.app.ApplicationProvider
@@ -43,6 +45,16 @@ val TEST_STYLES = WidgetFont.entries.map { WidgetStyle(font = it) } +
     WidgetFont.entries.map { WidgetStyle(font = it, textSize = WidgetStyle.MIN_TEXT_SIZE) } +
     WidgetCorners.entries.map { WidgetStyle(corners = it, border = WidgetBorder.Thick) } +
     WidgetAlignment.entries.map { WidgetStyle(alignment = it, gradient = GradientDirection.Diagonal, opacity = 0) }
+
+/** For looks other than the default: whatever makes text largest, smallest or most confined. */
+val EXTREME_STYLES = WidgetFont.entries.map { WidgetStyle(font = it) } +
+    WidgetStyle(textSize = WidgetStyle.MIN_TEXT_SIZE) +
+    WidgetStyle(corners = WidgetCorners.Full) +
+    WidgetStyle(alignment = WidgetAlignment.Start) +
+    WidgetStyle(alignment = WidgetAlignment.End)
+
+/** The least a widget can get, then 1x1 and 2x2 on a usual phone, upright and on its side. */
+val SMALL_SIZES = listOf(DpSize(40.dp, 40.dp), DpSize(57.dp, 102.dp), DpSize(127.dp, 51.dp), DpSize(130.dp, 220.dp), DpSize(269.dp, 117.dp))
 
 val TEST_LOCALES = listOf(Locale.ENGLISH, Locale.forLanguageTag("ar"))
 
@@ -76,17 +88,27 @@ fun render(widget: GlanceAppWidget, options: WidgetOptions<*>, size: DpSize): Vi
 /** More at once would only wait for each other, and could seem to hang. */
 private val composing = Semaphore(4)
 
+/** Composes a widget for each of [cases] in parallel, because that is the slow part, and keeps their order. */
+fun <C> composeAll(cases: List<C>, compose: suspend (C) -> RemoteViews): List<Pair<C, RemoteViews>> = runBlocking {
+    cases.map { it to async(Dispatchers.Default) { composing.withPermit { compose(it) } } }.map { (case, views) -> case to views.await() }
+}
+
 /** Checks every style at every size. Widgets are composed in parallel, because that is the slow part. */
 fun <T : WidgetOptions<T>> problemsInEveryStyle(
     widget: () -> GlanceAppWidget,
     options: T,
     sizes: List<DpSize>,
+    styles: List<WidgetStyle> = TEST_STYLES,
     check: (View, DpSize) -> List<String>,
 ): List<String> = runBlocking {
-    TEST_STYLES.flatMap { style -> sizes.map { style to it } }
+    styles.flatMap { style -> sizes.map { style to it } }
         .map { (style, size) -> Triple(style, size, async(Dispatchers.Default) { composing.withPermit { compose(widget(), options.withStyle(style), size) } }) }
         .flatMap { (style, size, views) -> check(views.await().show(size), size).map { "$it at $size in ${style.short()}" } }
 }
+
+/** How far a view is from the left edge of the widget. */
+fun View.leftOf(@IdRes id: Int): Int =
+    Rect().also { (this as ViewGroup).offsetDescendantRectToMyCoords(findViewById(id), it) }.left
 
 fun RemoteViews.show(size: DpSize, context: Context = io.github.hussainhacko_svg.tonal.context): View {
     lateinit var root: FrameLayout

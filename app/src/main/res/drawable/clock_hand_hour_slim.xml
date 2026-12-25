@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large, because AnalogClock shrinks its drawings to fit but never enlarges them. Tinted when drawn. Points to 12. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="400dp"
+    android:height="400dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100"
+    tools:ignore="VectorRaster">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M49.1,28.9a0.9,0.9 0,0 1,1.8 0V50a0.9,0.9 0,0 1,-1.8 0z" />
+</vector>

@@ -13,7 +13,7 @@
     <string name="date_name">Date</string>
     <string name="date_description">The weekday, day and month</string>
     <string name="option_show_weekday">Show weekday</string>
-    <string name="tab_background">Background</string>
+    <string name="tab_background">Color</string>
     <string name="tab_text">Text</string>
     <string name="tab_shape">Shape</string>
     <string name="option_color">Color</string>
@@ -85,6 +85,19 @@
     <string name="markers_none">None</string>
     <string name="option_show_seconds">Show second hand</string>
     <string name="loading">Loading…</string>
+    <string name="face_pill">Pill</string>
+    <string name="face_sun">Sun</string>
+    <string name="markers_quarters">Quarters</string>
+    <string name="markers_minutes">Minutes</string>
+    <string name="option_hands">Hands</string>
+    <string name="hands_standard">Rounded</string>
+    <string name="hands_slim">Slim</string>
+    <string name="hands_bold">Bold</string>
+    <string name="hands_classic">Classic</string>
+    <string name="digital_look_standard">Simple</string>
+    <string name="digital_look_stacked">Stacked</string>
+    <string name="digital_look_large_hours">Large hours</string>
+    <string name="digital_look_tiles">Tiles</string>
     <string name="battery_name">Battery</string>
     <string name="battery_description">Battery level and charging state</string>
     <string name="battery_charging">Charging</string>
@@ -97,6 +110,14 @@
     <string name="battery_look_ring">Ring</string>
     <string name="battery_look_bar">Bar</string>
     <string name="battery_look_number">Number only</string>
+    <string name="battery_look_fill">Filling shape</string>
+    <string name="battery_look_segments">Segments</string>
+    <string name="battery_look_outline">Battery</string>
+    <string name="battery_look_wave">Wavy ring</string>
+    <string name="preview_own">This widget</string>
+    <string name="preview_small">Small</string>
+    <string name="preview_wide">Wide</string>
+    <string name="preview_large">Large</string>
     <string name="option_show_status">Show charging state when there is space</string>
     <string name="battery_delay_note">To save power, Android lets this widget check the level about every 15 minutes, so it can be slightly behind.</string>
     <string name="current_weather_name">Current weather</string>
@@ -114,6 +135,16 @@
     <string name="weather_showers">Showers</string>
     <string name="weather_snow">Snow</string>
     <string name="weather_thunderstorm">Thunderstorm</string>
+    <string name="weather_look_standard">Simple</string>
+    <string name="weather_look_temperature">Temperature</string>
+    <string name="weather_look_picture">Large picture</string>
+    <string name="weather_look_card">Detailed</string>
+    <string name="option_pictures">Pictures</string>
+    <string name="pictures_plain">One color</string>
+    <string name="pictures_color">Colorful</string>
+    <string name="age_hours">%1$sh</string>
+    <string name="age_days">%1$sd</string>
+    <string name="age_ago">%1$s ago</string>
     <string name="weather_no_place">Choose a place</string>
     <string name="weather_unavailable">No weather. Tap to retry</string>
     <string name="weather_updating">Updating…</string>
@@ -170,4 +201,23 @@
     <string name="url_source" translatable="false">https://github.com/hussainhacko-svg/Tonal</string>
     <string name="url_gpl" translatable="false">https://www.gnu.org/licenses/gpl-3.0.html</string>
     <string name="url_apache" translatable="false">https://www.apache.org/licenses/LICENSE-2.0</string>
+    <string name="category_all">All</string>
+    <string name="category_time">Time</string>
+    <string name="category_weather">Weather</string>
+    <string name="choose_style">Choose style</string>
+    <string name="ready_styles">Ready-made styles</string>
+    <string name="sizes_from_1x1">Sizes from 1×1 to full width</string>
+    <string name="sizes_from_2x2">Sizes from 2×2 to full width</string>
+    <string name="style_yours">Yours</string>
+    <string name="style_clay">Clay</string>
+    <string name="style_deep_sea">Deep sea</string>
+    <string name="style_night">Night</string>
+    <string name="style_moss">Moss</string>
+    <string name="style_rose">Rose</string>
+    <string name="style_lemon">Lemon</string>
+    <string name="style_paper">Paper</string>
+    <plurals name="looks">
+        <item quantity="one">%d look</item>
+        <item quantity="other">%d looks</item>
+    </plurals>
 </resources>

@@ -8,8 +8,11 @@ import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.coerceAtMost
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.core.text.layoutDirection
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -20,6 +23,7 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -85,7 +89,13 @@ private fun BatteryContent(options: BatteryWidgetOptions, battery: Battery?, loc
             battery == null -> BatteryLook.Number
             options.look == BatteryLook.Bar && space.height < MIN_LINE + BAR -> BatteryLook.Number
             options.look == BatteryLook.Ring && !space.isWide && min(space.width, space.height) < MIN_RING -> BatteryLook.Number
+            options.look == BatteryLook.Fill && min(space.width, space.height) < MIN_FILL -> BatteryLook.Number
+            options.look.isPicture && options.look != BatteryLook.Fill && !hasRoomForPicture(options.look, space) -> BatteryLook.Number
             else -> options.look
+        }
+        if (look.isPicture) {
+            PictureLook(context, style, look, battery!!, percent, status, space, locale)
+            return@WidgetSurface
         }
         val textHeight = if (look == BatteryLook.Bar) space.height - BAR else space.height
         // The percentage is twice as high as the status.
@@ -179,6 +189,144 @@ private fun RemoteViews.setProgress(style: WidgetStyle, battery: Battery) {
     style.shownAccent.applyTintTo(this, R.id.battery_progress, "setProgressTintList", style.swapsInDark)
     style.panel.applyTintTo(this, R.id.battery_progress, "setProgressBackgroundTintList", style.swapsInDark)
 }
+
+/** Less than this in either direction leaves too little of a filling shape around the percentage. */
+private val MIN_FILL = 34.dp
+
+/** The least height for a picture that has the percentage below it. */
+private val MIN_PICTURE = 16.dp
+
+private fun hasRoomForPicture(look: BatteryLook, space: DpSize) = look != BatteryLook.Segments && space.isWide || space.height >= MIN_PICTURE + GAP / 2 + MIN_LINE
+
+@Composable
+private fun PictureLook(
+    context: Context,
+    style: WidgetStyle,
+    look: BatteryLook,
+    battery: Battery,
+    percent: String,
+    status: String?,
+    space: DpSize,
+    locale: Locale,
+) {
+    fun picture(size: DpSize) = picture(context, style, look, battery, size, locale)
+    val square = min(space.width, space.height)
+    when {
+        look == BatteryLook.Fill -> FillLook(context, style, battery, percent, status, space, ::picture)
+        look == BatteryLook.Wave && !space.isWide && square >= MIN_RING -> {
+            val statusHeight = if (status != null && space.height >= 90.dp) statusHeight(space) else 0.dp
+            val size = min(space.width, space.height - statusHeight)
+            Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalAlignment = style.position) {
+                Box(GlanceModifier.size(size), contentAlignment = Alignment.Center) {
+                    AndroidRemoteViews(picture(DpSize(size, size)), GlanceModifier.fillMaxSize())
+                    AndroidRemoteViews(middle(context, style, battery, percent), GlanceModifier.fillMaxSize())
+                }
+                if (statusHeight > 0.dp) Status(context, style, battery, status, statusHeight)
+            }
+        }
+        // Segments are a bar, which is best as wide as possible.
+        space.isWide && look != BatteryLook.Segments -> {
+            val width = if (look == BatteryLook.Outline) min(space.height * 1.6f, space.width * 0.45f) else space.height
+            Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                AndroidRemoteViews(picture(DpSize(width, space.height)), GlanceModifier.width(width).height(space.height))
+                Spacer(GlanceModifier.width(GAP))
+                AndroidRemoteViews(
+                    remoteViews = lines(
+                        context, style, battery, percent,
+                        status.takeIf { space.height >= MIN_LINE * 3 }, hasBar = false,
+                    ),
+                    modifier = GlanceModifier.width(space.width - width - GAP).height(space.height),
+                )
+            }
+        }
+        else -> {
+            val share = if (look == BatteryLook.Segments) 0.32f else 0.45f
+            val height = (space.height * share).coerceIn(MIN_PICTURE.coerceAtMost(space.height - MIN_LINE), space.width)
+            val gap = GAP / 2
+            val textHeight = space.height - height - gap
+            Column(GlanceModifier.fillMaxSize(), horizontalAlignment = style.position) {
+                AndroidRemoteViews(picture(DpSize(space.width, height)), GlanceModifier.fillMaxWidth().height(height))
+                Spacer(GlanceModifier.height(gap))
+                AndroidRemoteViews(
+                    remoteViews = lines(context, style, battery, percent, status.takeIf { textHeight >= MIN_LINE * 3 }, hasBar = false),
+                    modifier = GlanceModifier.fillMaxWidth().height(textHeight),
+                )
+            }
+        }
+    }
+}
+
+/** The percentage is on top of the shape. In a wide widget, the shape is the whole widget. */
+@Composable
+private fun FillLook(
+    context: Context,
+    style: WidgetStyle,
+    battery: Battery,
+    percent: String,
+    status: String?,
+    space: DpSize,
+    picture: (DpSize) -> RemoteViews,
+) {
+    val isRound = fillsUpwards(space.width.value, space.height.value) && space.width >= 72.dp && space.height >= 72.dp
+    if (isRound) {
+        val statusHeight = if (status != null && space.height >= 90.dp) statusHeight(space) else 0.dp
+        val size = min(space.width, space.height - statusHeight)
+        Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalAlignment = style.position) {
+            Box(GlanceModifier.size(size), contentAlignment = Alignment.Center) {
+                AndroidRemoteViews(picture(DpSize(size, size)), GlanceModifier.fillMaxSize())
+                AndroidRemoteViews(middle(context, style, battery, percent), GlanceModifier.fillMaxSize())
+            }
+            if (statusHeight > 0.dp) Status(context, style, battery, status, statusHeight)
+        }
+    } else {
+        val inside = DpSize(space.width * 0.88f, min(space.height * 0.8f, space.width))
+        Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            AndroidRemoteViews(picture(space), GlanceModifier.fillMaxSize())
+            AndroidRemoteViews(
+                remoteViews = lines(context, style, battery, percent, status.takeIf { inside.height >= MIN_LINE * 3 && space.width >= 72.dp }, hasBar = false),
+                modifier = GlanceModifier.width(inside.width).height(inside.height),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Status(context: Context, style: WidgetStyle, battery: Battery, status: String?, height: Dp) = AndroidRemoteViews(
+    remoteViews = lines(context, style, battery, percent = null, status, hasBar = false),
+    modifier = GlanceModifier.fillMaxWidth().height(height),
+)
+
+private val WidgetStyle.position: Alignment.Horizontal
+    get() = when (alignment) {
+        WidgetAlignment.Start -> Alignment.Start
+        WidgetAlignment.Center -> Alignment.CenterHorizontally
+        WidgetAlignment.End -> Alignment.End
+    }
+
+private fun picture(context: Context, style: WidgetStyle, look: BatteryLook, battery: Battery, size: DpSize, locale: Locale): RemoteViews {
+    val density = context.resources.displayMetrics.density
+    val picture = drawBattery(
+        look = look,
+        percent = battery.percent,
+        width = (size.width.value * density).toInt(),
+        height = (size.height.value * density).toInt(),
+        mirrored = look != BatteryLook.Wave && locale.layoutDirection == View.LAYOUT_DIRECTION_RTL,
+        charging = battery.state == PowerState.Charging,
+    )
+    return RemoteViews(context.packageName, R.layout.battery_picture).apply {
+        setImageViewBitmap(R.id.battery_picture_level, picture.level)
+        setImageViewBitmap(R.id.battery_picture_rest, picture.rest)
+        // The percentage is written on the filling shape, so its color must suit the text.
+        val level = if (look == BatteryLook.Fill) style.strongPanel else style.shownAccent
+        val rest = if (look == BatteryLook.Fill || look == BatteryLook.Outline) style.shownAccent else style.panel
+        level.applyTo(this, R.id.battery_picture_level, "setColorFilter", style.swapsInDark)
+        rest.applyTo(this, R.id.battery_picture_rest, "setColorFilter", style.swapsInDark)
+    }
+}
+
+/** The percentage in the middle of a round picture, with a bolt while charging. */
+private fun middle(context: Context, style: WidgetStyle, battery: Battery, percent: String) =
+    ring(context, style, battery, percent).apply { setViewVisibility(R.id.battery_progress, View.GONE) }
 
 internal fun percentText(percent: Int, locale: Locale): String =
     NumberFormat.getPercentInstance(locale).format(percent / 100.0)

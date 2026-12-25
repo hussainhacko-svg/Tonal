@@ -1,5 +1,6 @@
 package io.github.hussainhacko_svg.tonal
 
+import android.view.View
 import android.widget.TextView
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -7,12 +8,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.hussainhacko_svg.tonal.data.Place
 import io.github.hussainhacko_svg.tonal.data.WeatherRecord
 import io.github.hussainhacko_svg.tonal.data.WeatherStore
+import io.github.hussainhacko_svg.tonal.design.WidgetAlignment
+import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherOptions
 import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherWidget
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastContent
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastOptions
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastWidget
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherCondition
+import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherLook
+import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherPictures
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherWidget
 import io.github.hussainhacko_svg.tonal.widgets.weather.sampleWeather
 import kotlinx.coroutines.runBlocking
@@ -53,6 +58,72 @@ class WeatherWidgetTest {
         store(oldWeather())
         val options = ForecastOptions(place = PLACE)
         assertFits(problemsInEveryStyle(::ForecastWidget, options, FORECAST_SIZES) { root, _ -> root.styledTexts().run { problems() + ageProblem() } })
+    }
+
+    @Test
+    fun standardFitsWhenSmall() = assertLookFits(WeatherLook.Standard)
+
+    @Test
+    fun largeTemperatureFits() = assertLookFits(WeatherLook.Temperature)
+
+    @Test
+    fun largePictureFits() = assertLookFits(WeatherLook.Picture)
+
+    @Test
+    fun cardFits() = assertLookFits(WeatherLook.Card)
+
+    @Test
+    fun largePictureFollowsThePosition() {
+        val lefts = WidgetAlignment.entries.map {
+            render(CurrentWeatherWidget(), CurrentWeatherOptions(WidgetStyle(alignment = it), look = WeatherLook.Picture), DpSize(180.dp, 200.dp)).leftOf(R.id.styled_icon)
+        }
+        assertEquals("$lefts", 3, lefts.distinct().size)
+    }
+
+    @Test
+    fun wideLooksFollowThePosition() {
+        for (look in WeatherLook.entries - WeatherLook.Standard) {
+            val gravities = WidgetAlignment.entries.map { alignment ->
+                render(CurrentWeatherWidget(), CurrentWeatherOptions(WidgetStyle(alignment = alignment), look = look), DpSize(320.dp, 170.dp))
+                    .styledTexts().maxBy { it.textSize }.gravity
+            }
+            assertEquals("$look", 3, gravities.distinct().size)
+        }
+    }
+
+    private fun assertLookFits(look: WeatherLook) {
+        val options = CurrentWeatherOptions(look = look, pictures = WeatherPictures.Color)
+        assertFits(problemsInEveryStyle(::CurrentWeatherWidget, options, SMALL_SIZES + CURRENT_SIZES, EXTREME_STYLES) { root, _ -> root.styledTexts().problems() })
+        store(oldWeather())
+        assertFits(problemsInEveryStyle(::CurrentWeatherWidget, options.copy(place = PLACE), SMALL_SIZES + CURRENT_SIZES, EXTREME_STYLES) { root, size ->
+            val texts = root.styledTexts()
+            val tinyAges = listOf("26h", "26h ago", "٢٦ س", "قبل ٢٦ س")
+            val age = if (size.width < 110.dp) listOfNotNull("no age in ${texts.map { it.text }}".takeIf { texts.none { it.text.toString() in tinyAges } }) else texts.ageProblem()
+            texts.problems() + age
+        })
+    }
+
+    @Test
+    fun smallForecastFits() {
+        for (content in ForecastContent.entries) {
+            val sizes = listOf(DpSize(110.dp, 110.dp), DpSize(130.dp, 220.dp), DpSize(269.dp, 117.dp))
+            val options = ForecastOptions(content = content, pictures = WeatherPictures.Color)
+            assertFits(problemsInEveryStyle(::ForecastWidget, options, sizes, EXTREME_STYLES) { root, _ -> root.styledTexts().problems() })
+        }
+    }
+
+    @Test
+    fun smallWidgetsWithoutWeatherShowSomething() {
+        WeatherWidget.previewsUseSample = false
+        val states = listOf<Pair<Place?, WeatherRecord?>>(null to null, PLACE to null, PLACE to WeatherRecord(null, failures = 1, failedAt = System.currentTimeMillis()))
+        for ((place, record) in states) {
+            record?.let(::store)
+            assertFits(problemsInEveryStyle(::CurrentWeatherWidget, CurrentWeatherOptions(place = place), SMALL_SIZES, EXTREME_STYLES) { root, _ ->
+                val texts = root.styledTexts()
+                val hasPicture = root.findViewById<View>(R.id.styled_icon) != null
+                texts.mapNotNull { it.clipping() } + listOfNotNull("blank".takeIf { texts.isEmpty() && !hasPicture })
+            })
+        }
     }
 
     @Test

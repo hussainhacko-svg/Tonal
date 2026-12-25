@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Always left to right: hours come before minutes in Arabic too. Launchers do not allow Space, so
+     empty layouts make the gaps. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/clock_parts"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:layoutDirection="ltr"
+    android:orientation="horizontal"
+    tools:ignore="NestedWeights,UselessLeaf">
+
+    <FrameLayout
+        android:id="@+id/clock_hour"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="55" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="45"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/clock_minute"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="3" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="2" />
+    </LinearLayout>
+</LinearLayout>

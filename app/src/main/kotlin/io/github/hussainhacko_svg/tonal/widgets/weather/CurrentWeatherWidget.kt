@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalSize
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
@@ -16,7 +17,6 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.size
 import androidx.glance.layout.width
-import io.github.hussainhacko_svg.tonal.design.StyledIcon
 import io.github.hussainhacko_svg.tonal.design.StyledText
 import io.github.hussainhacko_svg.tonal.design.WidgetAlignment
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
@@ -31,8 +31,16 @@ class CurrentWeatherWidget : WeatherWidget<CurrentWeatherOptions>(
     readOptions = CurrentWeatherOptions::from,
 ) {
     @Composable
-    override fun Content(options: CurrentWeatherOptions, view: WeatherView.Ready, texts: WeatherTexts, space: DpSize) =
-        CurrentWeather(options.style, view, texts, space)
+    override fun Content(options: CurrentWeatherOptions, view: WeatherView.Ready, texts: WeatherTexts, space: DpSize) {
+        val size = LocalSize.current
+        val style = options.style
+        when (options.look.takeIf { it.fits(space) } ?: WeatherLook.Standard) {
+            WeatherLook.Temperature -> TemperatureLook(style, view, texts, space)
+            WeatherLook.Picture -> PictureLook(style, view, texts, space)
+            WeatherLook.Card -> CardLook(style, view, texts, space)
+            WeatherLook.Standard -> if (isTiny(size)) TinyWeather(style, view, texts, space) else CurrentWeather(style, view, texts, space)
+        }
+    }
 }
 
 /** The present weather. Also the top of a large forecast. */
@@ -84,15 +92,10 @@ internal fun CurrentWeather(
     } else {
         val icon = min(top, space.width * 0.45f)
         val temperature = min(space.width - icon - GAP, top * 1.5f)
-        val position = when (style.alignment) {
-            WidgetAlignment.Start -> Alignment.Start
-            WidgetAlignment.Center -> Alignment.CenterHorizontally
-            WidgetAlignment.End -> Alignment.End
-        }
         Column(modifier) {
             Row(
                 modifier = GlanceModifier.fillMaxWidth().height(top),
-                horizontalAlignment = position,
+                horizontalAlignment = style.position,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(style, view, icon)
@@ -106,7 +109,7 @@ internal fun CurrentWeather(
 
 @Composable
 private fun Icon(style: WidgetStyle, view: WeatherView.Ready, size: Dp) =
-    StyledIcon(WeatherCondition.of(view.current.code).icon(view.current.isDay), style, style.shownText, GlanceModifier.size(size))
+    WeatherPicture(view.current.code, view.current.isDay, style, GlanceModifier.size(size))
 
 @Composable
 private fun Temperature(

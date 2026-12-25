@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For choosing the hands. Shows ten past ten. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="400dp"
+    android:height="400dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100"
+    tools:ignore="VectorRaster">
+    <group
+        android:pivotX="50"
+        android:pivotY="50"
+        android:rotation="305">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M49.1,28.9a0.9,0.9 0,0 1,1.8 0V50a0.9,0.9 0,0 1,-1.8 0z" />
+    </group>
+    <group
+        android:pivotX="50"
+        android:pivotY="50"
+        android:rotation="50">
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M49.4,17.6a0.6,0.6 0,0 1,1.2 0V57a0.6,0.6 0,0 1,-1.2 0z" />
+        <path
+            android:fillColor="@android:color/white"
+            android:pathData="M47.6,50a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0z" />
+    </group>
+</vector>

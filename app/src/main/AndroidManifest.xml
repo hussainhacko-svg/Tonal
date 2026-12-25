@@ -37,6 +37,10 @@
             android:label="@string/settings_new_widgets"
             android:parentActivityName=".ui.SettingsActivity" />
 
+        <activity
+            android:name=".ui.WidgetPageActivity"
+            android:parentActivityName=".MainActivity" />
+
         <!-- Exported because some launchers start the configuration screen directly. -->
         <activity
             android:name=".ui.DigitalClockConfigActivity"
@@ -173,6 +177,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/forecast_info" />
         </receiver>
+
+        <receiver
+            android:name=".ui.WidgetAddedReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".widgets.weather.WeatherRefreshReceiver"

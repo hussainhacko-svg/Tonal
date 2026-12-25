@@ -18,10 +18,11 @@ fun RemoteViews.setStyledClock(
     format12: CharSequence,
     format24: CharSequence,
     lines: Int = 1,
+    alignment: WidgetAlignment = style.alignment,
 ) {
     val clock = RemoteViews(context.packageName, style.font.clockLayout).apply {
         setInt(R.id.styled_text, "setMaxLines", lines)
-        setInt(R.id.styled_text, "setGravity", style.alignment.gravity)
+        setInt(R.id.styled_text, "setGravity", alignment.gravity)
         setCharSequence(R.id.styled_text, "setFormat12Hour", format12)
         setCharSequence(R.id.styled_text, "setFormat24Hour", format24)
         color.applyTo(this, R.id.styled_text, "setTextColor", style.swapsInDark)

@@ -5,7 +5,7 @@
     android:initialLayout="@layout/widget_loading"
     android:minWidth="250dp"
     android:minHeight="110dp"
-    android:minResizeWidth="200dp"
+    android:minResizeWidth="110dp"
     android:minResizeHeight="90dp"
     android:previewLayout="@layout/forecast_picker_preview"
     android:resizeMode="horizontal|vertical"

@@ -1,5 +1,6 @@
 package io.github.hussainhacko_svg.tonal
 
+import android.graphics.Bitmap
 import android.os.Parcelable
 import android.util.SparseArray
 import android.view.View
@@ -13,6 +14,9 @@ import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryMonitor
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidget
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidgetOptions
 import io.github.hussainhacko_svg.tonal.widgets.battery.PowerState
+import io.github.hussainhacko_svg.tonal.widgets.battery.drawBattery
+import io.github.hussainhacko_svg.tonal.design.WidgetAlignment
+import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -39,6 +43,46 @@ class BatteryWidgetTest {
     fun numberFitsInEveryStyle() = assertFits(BatteryLook.Number)
 
     @Test
+    fun fillFits() = assertFits(BatteryLook.Fill, SMALL_SIZES + SIZES, EXTREME_STYLES)
+
+    @Test
+    fun segmentsFit() = assertFits(BatteryLook.Segments, SMALL_SIZES + SIZES, EXTREME_STYLES)
+
+    @Test
+    fun outlineFits() = assertFits(BatteryLook.Outline, SMALL_SIZES + SIZES, EXTREME_STYLES)
+
+    @Test
+    fun waveFits() = assertFits(BatteryLook.Wave, SMALL_SIZES + SIZES, EXTREME_STYLES)
+
+    @Test
+    fun wideLooksFollowThePosition() {
+        for (look in BatteryLook.entries.filter { it.isPicture }) {
+            val gravities = WidgetAlignment.entries.map { alignment ->
+                render(BatteryWidget(), BatteryWidgetOptions(WidgetStyle(alignment = alignment), look = look), DpSize(320.dp, 100.dp))
+                    .styledTexts().maxBy { it.textSize }.gravity
+            }
+            assertEquals("$look", 3, gravities.distinct().size)
+        }
+    }
+
+    @Test
+    fun picturesShowTheLevel() {
+        for (look in BatteryLook.entries.filter { it.isPicture }) {
+            for ((width, height) in listOf(300 to 300, 400 to 120, 90 to 200)) {
+                val ink = listOf(0, 1, 50, 99, 100).map { inkOf(drawBattery(look, it, width, height).level) }
+                assertEquals("$look at 0%", 0, ink[0])
+                assertTrue("$look at $width x $height: $ink", ink[1] > 0 && ink[2] > ink[1] && ink[3] > ink[2] && ink[4] >= ink[3])
+            }
+        }
+    }
+
+    private fun inkOf(bitmap: Bitmap): Int {
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        return pixels.count { it != 0 }
+    }
+
+    @Test
     fun missingBatteryIsExplained() {
         BatteryMonitor.read = { null }
         val problems = problemsInEveryStyle(::BatteryWidget, BatteryWidgetOptions(showStatus = false), SIZES) { root, _ ->
@@ -48,13 +92,13 @@ class BatteryWidgetTest {
     }
 
     /** Charging adds an icon, which takes space from the text. The widest percentage and every status, in both languages. */
-    private fun assertFits(look: BatteryLook) {
+    private fun assertFits(look: BatteryLook, sizes: List<DpSize> = SIZES, styles: List<WidgetStyle> = TEST_STYLES) {
         BatteryMonitor.read = { Battery(100, PowerState.Charging) }
         val texts = TEST_LOCALES.flatMap { locale ->
             val strings = context.withLocale(locale)
             listOf(R.string.battery_name, R.string.battery_plugged_in, R.string.battery_charging, R.string.battery_full).map(strings::getString)
         }
-        val problems = problemsInEveryStyle(::BatteryWidget, BatteryWidgetOptions(look = look), SIZES) { root, _ ->
+        val problems = problemsInEveryStyle(::BatteryWidget, BatteryWidgetOptions(look = look), sizes, styles) { root, _ ->
             root.styledTexts().flatMap { text ->
                 val samples = if (text.text.any(Char::isDigit)) listOf("100%", "١٠٠٪؜") else texts
                 text.clippingOf(samples)
