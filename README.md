@@ -7,11 +7,12 @@ Free, open source Material 3 home screen widgets for Android 12 and later, in En
 | Digital clock | Time, with the date when there is space |
 | Analog clock | A clock face in a choice of shapes |
 | Date | Weekday, day and month |
+| Calendar | The month with today marked, or this week |
 | Battery | Level and charging state |
 | Current weather | Temperature, conditions and place |
 | Forecast | The coming hours and days |
 
-The clocks, battery and current weather come in several looks and in sizes from 1x1 to full width. Each widget has its own style: color, opacity, gradient, font, text size, position, corners and border.
+The clocks, calendar, battery and current weather come in several looks and in sizes from 1x1 to full width. Each widget has its own style: color, opacity, gradient, font, text size, position, corners and border.
 
 Tonal has no ads, tracking or accounts. It uses the internet only for weather and city search. Your approximate location is optional and never read in the background.
 

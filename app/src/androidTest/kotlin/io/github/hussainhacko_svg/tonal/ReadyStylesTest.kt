@@ -1,12 +1,14 @@
 package io.github.hussainhacko_svg.tonal
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Parcel
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import android.view.ViewGroup
+import androidx.core.view.drawToBitmap
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.glance.appwidget.compose
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.hussainhacko_svg.tonal.design.ColorFamily
@@ -19,10 +21,11 @@ import io.github.hussainhacko_svg.tonal.design.WidgetFont
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.ui.WidgetKind
 import io.github.hussainhacko_svg.tonal.ui.addedIntent
+import io.github.hussainhacko_svg.tonal.ui.asLauncher
 import io.github.hussainhacko_svg.tonal.ui.writeTo
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -85,12 +88,38 @@ class ReadyStylesTest {
         }
     }
 
+    /** The app draws its pictures in a faster way than launchers' widgets, which must not show. */
     @Test
-    fun everyReadyStyleCanBeDrawn() {
+    fun picturesLookLikeTheWidget() {
+        val size = DpSize(150.dp, 150.dp)
         for (kind in WidgetKind.entries) {
             for (preset in kind.presets(WidgetStyle())) {
-                val views = runBlocking { kind.newWidget().compose(context, size = DpSize(150.dp, 150.dp), state = preset.options.toPreferences()) }
-                assertNotNull("$kind", views)
+                val state = preset.options.toPreferences()
+                val picture = runBlocking { kind.newWidget().picture(context, state, size) }.show(size)
+                val widget = render(kind.newWidget(), preset.options, size)
+                lateinit var bitmaps: List<Bitmap>
+                onMain { bitmaps = listOf(picture, widget).map { it.drawToBitmap() } }
+                assertTrue("$kind ${context.getString(preset.name)}", bitmaps[0].sameAs(bitmaps[1]))
+            }
+        }
+    }
+
+    /** Launchers put an update into the views they already have. Nothing may show twice after that. */
+    @Test
+    fun drawingAgainChangesNothing() {
+        val size = DpSize(300.dp, 250.dp)
+        for (kind in WidgetKind.entries) {
+            for (preset in kind.presets(WidgetStyle())) {
+                val views = runBlocking { kind.newWidget().picture(context, preset.options.toPreferences(), size) }
+                val root = views.show(size) as ViewGroup
+                lateinit var bitmaps: List<Bitmap>
+                onMain {
+                    val before = root.drawToBitmap()
+                    views.reapply(context.asLauncher(), root.getChildAt(0))
+                    root.layoutAt(size)
+                    bitmaps = listOf(before, root.drawToBitmap())
+                }
+                assertTrue("$kind ${context.getString(preset.name)}", bitmaps[0].sameAs(bitmaps[1]))
             }
         }
     }

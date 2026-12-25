@@ -38,6 +38,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Every font, corner, position and the smallest text. */
@@ -78,7 +79,10 @@ suspend fun compose(
 ): RemoteViews =
     // Composing many widgets at once very rarely leaves one waiting forever, inside Glance.
     generateSequence { }.take(3).firstNotNullOf {
-        withTimeoutOrNull(10_000) { widget.compose(context, size = size, state = options.toPreferences()) }
+        withTimeoutOrNull(10_000) {
+            // Glance expects one thread per drawing, and draws placed widgets on the main thread.
+            withContext(Dispatchers.Default.limitedParallelism(1)) { widget.compose(context, size = size, state = options.toPreferences()) }
+        }
     }
 
 /** Draws a widget the way a launcher does. */

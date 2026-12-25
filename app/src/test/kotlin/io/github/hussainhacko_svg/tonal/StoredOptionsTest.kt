@@ -4,15 +4,20 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.hussainhacko_svg.tonal.design.ColorFamily
+import io.github.hussainhacko_svg.tonal.design.WidgetColor
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryLook
 import io.github.hussainhacko_svg.tonal.widgets.battery.BatteryWidgetOptions
+import io.github.hussainhacko_svg.tonal.widgets.calendar.CalendarLook
+import io.github.hussainhacko_svg.tonal.widgets.calendar.CalendarOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.ClockFace
 import io.github.hussainhacko_svg.tonal.widgets.clock.ClockHands
 import io.github.hussainhacko_svg.tonal.widgets.clock.ClockMarkers
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalLook
+import io.github.hussainhacko_svg.tonal.widgets.orStyle
 import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherOptions
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastContent
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastOptions
@@ -59,5 +64,13 @@ class StoredOptionsTest {
             ForecastOptions(pictures = WeatherPictures.Plain, content = ForecastContent.Days),
             ForecastOptions.from(stored("forecast_content" to "Days")),
         )
+    }
+
+    /** The launcher can report a widget added from the app while the widget stores its first style. */
+    @Test
+    fun theDefaultStyleDoesNotReplaceChosenOptions() {
+        val chosen = CalendarOptions(WidgetStyle(WidgetColor(ColorFamily.Orange, 90)), CalendarLook.Split).toPreferences()
+        assertEquals(chosen, chosen.orStyle(WidgetStyle()))
+        assertEquals(CalendarOptions(), CalendarOptions.from(mutablePreferencesOf().orStyle(WidgetStyle())))
     }
 }

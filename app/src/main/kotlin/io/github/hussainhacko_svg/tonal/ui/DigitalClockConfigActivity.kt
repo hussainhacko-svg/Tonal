@@ -17,7 +17,7 @@ class DigitalClockConfigActivity : WidgetConfigActivity<DigitalClockOptions>(
     @Composable
     override fun OwnOptions(options: DigitalClockOptions, onChange: (DigitalClockOptions) -> Unit) {
         LookOption(
-            title = R.string.option_battery_look,
+            title = null,
             choices = DigitalLook.entries,
             selected = options.look,
             label = { it.label },

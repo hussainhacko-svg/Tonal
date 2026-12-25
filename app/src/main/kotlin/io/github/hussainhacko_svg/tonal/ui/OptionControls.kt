@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -116,13 +117,15 @@ fun PercentOption(@StringRes title: Int, value: Int, minimum: Int, onChange: (In
             contentDescription = name
             stateDescription = text
         },
+        // Dots for every step would only distract.
+        track = { SliderDefaults.Track(it, drawTick = { _, _ -> }) },
     )
 }
 
-/** A color family, then one of its [grades]. */
+/** A color family, then one of its [grades]. Needs no [title] right below a tab that already says it. */
 @Composable
-fun ColorOption(@StringRes title: Int, selected: WidgetColor, grades: List<Int>, onSelect: (WidgetColor) -> Unit) {
-    OptionTitle(stringResource(title))
+fun ColorOption(@StringRes title: Int?, selected: WidgetColor, grades: List<Int>, onSelect: (WidgetColor) -> Unit) {
+    if (title != null) OptionTitle(stringResource(title))
     ColorPicker(selected, grades, onSelect)
 }
 

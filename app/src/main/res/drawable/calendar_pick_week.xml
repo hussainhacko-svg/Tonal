@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For choosing the look. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillAlpha="0.4"
+        android:fillColor="@android:color/white"
+        android:pathData="M10.5,34h3a3.5,3.5 0,0 1,3.5 3.5v0a3.5,3.5 0,0 1,-3.5 3.5h-3a3.5,3.5 0,0 1,-3.5 -3.5v-0a3.5,3.5 0,0 1,3.5 -3.5zM12,54h0a5,5 0,0 1,5 5v0a5,5 0,0 1,-5 5h-0a5,5 0,0 1,-5 -5v-0a5,5 0,0 1,5 -5zM29.5,34h3a3.5,3.5 0,0 1,3.5 3.5v0a3.5,3.5 0,0 1,-3.5 3.5h-3a3.5,3.5 0,0 1,-3.5 -3.5v-0a3.5,3.5 0,0 1,3.5 -3.5zM31,54h0a5,5 0,0 1,5 5v0a5,5 0,0 1,-5 5h-0a5,5 0,0 1,-5 -5v-0a5,5 0,0 1,5 -5zM67.5,34h3a3.5,3.5 0,0 1,3.5 3.5v0a3.5,3.5 0,0 1,-3.5 3.5h-3a3.5,3.5 0,0 1,-3.5 -3.5v-0a3.5,3.5 0,0 1,3.5 -3.5zM69,54h0a5,5 0,0 1,5 5v0a5,5 0,0 1,-5 5h-0a5,5 0,0 1,-5 -5v-0a5,5 0,0 1,5 -5zM86.5,34h3a3.5,3.5 0,0 1,3.5 3.5v0a3.5,3.5 0,0 1,-3.5 3.5h-3a3.5,3.5 0,0 1,-3.5 -3.5v-0a3.5,3.5 0,0 1,3.5 -3.5zM88,54h0a5,5 0,0 1,5 5v0a5,5 0,0 1,-5 5h-0a5,5 0,0 1,-5 -5v-0a5,5 0,0 1,5 -5z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M50,24h0a10,10 0,0 1,10 10v32a10,10 0,0 1,-10 10h-0a10,10 0,0 1,-10 -10v-32a10,10 0,0 1,10 -10z" />
+</vector>

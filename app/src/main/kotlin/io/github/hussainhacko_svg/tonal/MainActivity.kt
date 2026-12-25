@@ -9,6 +9,8 @@ import io.github.hussainhacko_svg.tonal.ui.GalleryScreen
 import io.github.hussainhacko_svg.tonal.ui.TonalTheme
 import io.github.hussainhacko_svg.tonal.widgets.redrawWidgets
 import io.github.hussainhacko_svg.tonal.widgets.weather.followLocation
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -16,6 +18,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
+            // Lets the screen draw first.
+            delay(2.seconds)
             redrawWidgets(this@MainActivity)
             if (savedInstanceState == null) followLocation(this@MainActivity)
         }

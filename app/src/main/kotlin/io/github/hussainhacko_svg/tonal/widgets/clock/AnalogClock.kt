@@ -9,14 +9,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.datastore.preferences.core.Preferences
-import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.provideContent
-import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
@@ -27,7 +23,7 @@ import io.github.hussainhacko_svg.tonal.design.WidgetSurface
 import io.github.hussainhacko_svg.tonal.design.setStyledText
 import io.github.hussainhacko_svg.tonal.widgets.LocalizedWidgetReceiver
 import io.github.hussainhacko_svg.tonal.widgets.SystemLocale
-import io.github.hussainhacko_svg.tonal.widgets.loadWidgetState
+import io.github.hussainhacko_svg.tonal.widgets.TonalWidget
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -38,15 +34,9 @@ class AnalogClockReceiver : LocalizedWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = AnalogClock()
 }
 
-class AnalogClock : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Exact
-
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val initial = loadWidgetState(context, id)
-        provideContent {
-            val state = currentState<Preferences>().takeIf { it.asMap().isNotEmpty() } ?: initial
-            AnalogClockContent(AnalogClockOptions.from(state), SystemLocale.current)
-        }
+class AnalogClock : TonalWidget() {
+    override suspend fun content(context: Context, appWidgetId: Int?): @Composable (Preferences) -> Unit = { state ->
+        AnalogClockContent(AnalogClockOptions.from(state), SystemLocale.current)
     }
 }
 

@@ -29,7 +29,7 @@ class BatteryWidgetConfigActivity : WidgetConfigActivity<BatteryWidgetOptions>(
     override fun OwnOptions(options: BatteryWidgetOptions, onChange: (BatteryWidgetOptions) -> Unit) {
         val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
         LookOption(
-            title = R.string.option_battery_look,
+            title = null,
             choices = BatteryLook.entries,
             selected = options.look,
             label = { it.label },

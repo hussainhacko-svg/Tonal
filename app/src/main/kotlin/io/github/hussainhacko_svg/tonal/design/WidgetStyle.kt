@@ -126,12 +126,22 @@ data class WidgetStyle(
     /** Like [panel], but as different from the background as the text allows, to be seen clearly. */
     val strongPanel: WidgetColor get() = panel(STRONG_PANEL_DISTANCE)
 
+    /** For text on an area filled with [shownAccent], such as today in a calendar. */
+    val onAccent: WidgetColor
+        get() = background.withGrade(
+            WidgetColor.GRADES.filter { contrast(shownAccent.grade, it) >= WidgetColor.READABLE }
+                .minByOrNull { abs(it - background.grade) }
+                ?: WidgetColor.GRADES.maxBy { contrast(shownAccent.grade, it) },
+        )
+
+    /** The lowest contrast in light and dark mode. */
+    private fun contrast(text: Int, grade: Int): Double {
+        val inLight = WidgetColor.contrast(text, grade)
+        return if (swapsInDark) minOf(inLight, WidgetColor.contrast(WidgetColor.darkGrade(text), WidgetColor.darkGrade(grade))) else inLight
+    }
+
     private fun panel(distance: Int): WidgetColor {
-        val texts = listOf(shownText.grade, shownAccent.grade)
-        fun contrast(grade: Int) = texts.minOf { text ->
-            val inDark = WidgetColor.contrast(WidgetColor.darkGrade(text), WidgetColor.darkGrade(grade))
-            WidgetColor.contrast(text, grade).let { if (swapsInDark) minOf(it, inDark) else it }
-        }
+        fun contrast(grade: Int) = minOf(contrast(shownText.grade, grade), contrast(shownAccent.grade, grade))
         val grade = WidgetColor.GRADES.filter { it != background.grade && contrast(it) >= WidgetColor.READABLE }
             .minByOrNull { abs(abs(it - background.grade) - distance) }
             ?: background.grade.takeIf { contrast(it) >= WidgetColor.READABLE }

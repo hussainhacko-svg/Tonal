@@ -49,6 +49,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -82,15 +84,13 @@ class WidgetPageActivity : ComponentActivity() {
     }
 }
 
-/** Large enough to look like the placed widget. The thumbnails shrink it. */
-private val WidgetKind.previewSize: DpSize
-    get() = if (this == WidgetKind.Forecast) DpSize(300.dp, 212.dp) else DpSize(212.dp, 212.dp)
-
-/** About the size of a newly placed widget. The launcher does not shrink a larger picture. */
+/** About the size of a newly placed widget, so that the pictures here look like the result. */
 private val WidgetKind.placedSize: DpSize
-    get() = if (this == WidgetKind.Forecast) DpSize(300.dp, 190.dp) else DpSize(155.dp, 200.dp)
-
-private val THUMBNAIL = DpSize(150.dp, 150.dp)
+    get() = when (this) {
+        WidgetKind.Calendar -> DpSize(300.dp, 250.dp)
+        WidgetKind.Forecast -> DpSize(300.dp, 190.dp)
+        else -> DpSize(170.dp, 200.dp)
+    }
 
 @Composable
 private fun WidgetPage(kind: WidgetKind, onBack: () -> Unit) {
@@ -105,7 +105,7 @@ private fun WidgetPage(kind: WidgetKind, onBack: () -> Unit) {
 
     val header = @Composable { modifier: Modifier ->
         PreviewBackdrop(options.style, onBack, modifier) {
-            WidgetPreview(widget, remember(options) { options.toPreferences() }, kind.previewSize, Modifier.padding(bottom = 12.dp))
+            WidgetPreview(widget, remember(options) { options.toPreferences() }, kind.placedSize, Modifier.padding(bottom = 12.dp))
         }
     }
     val details = @Composable { modifier: Modifier ->
@@ -121,7 +121,11 @@ private fun WidgetPage(kind: WidgetKind, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OptionTitle(stringResource(R.string.ready_styles))
+            Text(
+                text = stringResource(R.string.ready_styles),
+                modifier = Modifier.padding(top = 20.dp, bottom = 8.dp).semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
             PresetGrid(kind, presets, chosen) { chosen = it }
         }
     }
@@ -166,8 +170,8 @@ private fun WidgetPage(kind: WidgetKind, onBack: () -> Unit) {
 @Composable
 private fun PresetGrid(kind: WidgetKind, presets: List<WidgetPreset>, chosen: Int, onChoose: (Int) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // Large text needs wider columns.
-        val columns = (maxWidth / (84.dp * LocalDensity.current.fontScale)).toInt().coerceIn(2, presets.size)
+        // Large text and wide widgets need wider columns.
+        val columns = (maxWidth / ((if (kind.isWide) 150.dp else 84.dp) * LocalDensity.current.fontScale)).toInt().coerceIn(2, presets.size)
         val width = maxWidth / columns
         Column(Modifier.selectableGroup()) {
             presets.withIndex().chunked(columns).forEach { row ->
@@ -200,8 +204,8 @@ private fun Preset(kind: WidgetKind, preset: WidgetPreset, isChosen: Boolean, wi
             WidgetPreview(
                 widget = remember { kind.newWidget() },
                 state = remember(preset) { preset.options.toPreferences() },
-                size = THUMBNAIL,
-                scale = ((width - 18.dp) / THUMBNAIL.width).coerceAtMost(0.8f),
+                size = kind.placedSize,
+                scale = ((width - 18.dp) / kind.placedSize.width).coerceAtMost(0.8f),
             )
             Text(stringResource(preset.name), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         }

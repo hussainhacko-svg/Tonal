@@ -31,18 +31,19 @@ import androidx.compose.ui.unit.dp
 
 /**
  * One choice from a short list, shown as pictures with their names. The pictures are plain drawings
- * in one color, because drawing many real widgets at once can make Glance hang.
+ * in one color, which are easier to tell apart than small widgets.
  */
 @Composable
 fun <T> LookOption(
-    @StringRes title: Int,
+    /** Null right below a tab that already says it. */
+    @StringRes title: Int?,
     choices: List<T>,
     selected: T,
     label: (T) -> Int,
     picture: @Composable (T) -> Painter,
     onSelect: (T) -> Unit,
 ) {
-    OptionTitle(stringResource(title))
+    if (title != null) OptionTitle(stringResource(title))
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Wide enough for the longest word with large text.
         val columns = ((maxWidth + GAP) / (84.dp * LocalDensity.current.fontScale + GAP)).toInt().coerceIn(2, 6)

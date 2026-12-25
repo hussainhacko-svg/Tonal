@@ -40,6 +40,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -70,14 +72,16 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
-import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
+import io.github.hussainhacko_svg.tonal.widgets.TonalWidget
 import io.github.hussainhacko_svg.tonal.widgets.WidgetOptions
 import io.github.hussainhacko_svg.tonal.widgets.loadWidgetState
 import kotlinx.coroutines.launch
@@ -92,7 +96,7 @@ private enum class PreviewSize(@param:StringRes val label: Int, val size: DpSize
 
 /** Opened by the launcher to set up one placed widget. Nothing is stored until Save. */
 abstract class WidgetConfigActivity<T : WidgetOptions<T>>(
-    private val widget: GlanceAppWidget,
+    private val widget: TonalWidget,
     private val receiver: Class<out GlanceAppWidgetReceiver>,
     @param:StringRes private val title: Int,
     private val readOptions: (Preferences) -> T,
@@ -131,6 +135,9 @@ abstract class WidgetConfigActivity<T : WidgetOptions<T>>(
         val manager = GlanceAppWidgetManager(this)
         val glanceId = manager.getGlanceIdBy(appWidgetId)
 
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) { widget.keepReady(applicationContext, glanceId) }
+        }
         lifecycleScope.launch {
             val size = manager.getAppWidgetSizes(glanceId).firstOrNull() ?: DpSize(180.dp, 180.dp)
             val saved = readOptions(loadWidgetState(this@WidgetConfigActivity, glanceId))
@@ -190,7 +197,7 @@ internal fun <T : WidgetOptions<T>> WidgetConfigScreen(
     initial: T,
     readOptions: (Preferences) -> T,
     previewSize: DpSize,
-    widget: GlanceAppWidget,
+    widget: TonalWidget,
     onCancel: () -> Unit,
     onSave: (T) -> Unit,
     /** The preview does not get smaller than the widget can. */
@@ -226,7 +233,7 @@ internal fun <T : WidgetOptions<T>> WidgetConfigScreen(
                 modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PreviewSize.entries.forEach { SizeChip(stringResource(it.label), it == shownSize) { shownSize = it } }
+                PreviewSize.entries.forEach { SizeChip(stringResource(it.label), it == shownSize, options.style) { shownSize = it } }
             }
         }
     }
@@ -276,17 +283,17 @@ internal fun <T : WidgetOptions<T>> WidgetConfigScreen(
     }
 }
 
-/** Readable on the area behind the preview, whose text color it uses the other way round. */
+/** In the colors of the area behind the preview, which can clash with those of the app. */
 @Composable
-private fun SizeChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
+private fun SizeChip(label: String, isSelected: Boolean, style: WidgetStyle, onClick: () -> Unit) {
+    val onBackdrop = LocalContentColor.current
     Surface(
         selected = isSelected,
         onClick = onClick,
         modifier = Modifier.heightIn(min = 40.dp).semantics { role = Role.RadioButton },
         shape = CircleShape,
-        color = if (isSelected) colors.primary else colors.surface,
-        contentColor = if (isSelected) colors.onPrimary else colors.onSurface,
+        color = if (isSelected) onBackdrop else onBackdrop.copy(alpha = 0.1f),
+        contentColor = if (isSelected) Color(backdropColor(style).toArgb(LocalContext.current)) else onBackdrop,
     ) {
         Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
             Text(label, style = MaterialTheme.typography.labelLarge)

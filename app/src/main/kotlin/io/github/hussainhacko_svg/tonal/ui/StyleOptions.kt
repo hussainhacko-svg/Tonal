@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 /** Shared by every widget's setup screen. */
 @Composable
 internal fun BackgroundOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
-    ColorOption(R.string.option_color, style.background, WidgetColor.GRADES) { onChange(style.copy(background = it)) }
+    ColorOption(null, style.background, WidgetColor.GRADES) { onChange(style.copy(background = it)) }
     PercentOption(R.string.option_opacity, style.opacity, minimum = 0) { onChange(style.copy(opacity = it)) }
     if (style.dependsOnWallpaper) {
         Text(
