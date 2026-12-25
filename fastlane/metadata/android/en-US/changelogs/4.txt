@@ -1,0 +1,5 @@
+New:
+- New app design: all widgets on one page, a screen for your own style, and settings in the bottom bar.
+- Simpler setup screens. The preview stays in view while you change things.
+- The preview keeps up while you drag a slider, and shows large widgets as they really look.
+- Going back with unsaved changes asks first.
