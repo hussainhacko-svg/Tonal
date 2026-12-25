@@ -15,13 +15,17 @@ class DigitalClockConfigActivity : WidgetConfigActivity<DigitalClockOptions>(
     readOptions = DigitalClockOptions::from,
 ) {
     @Composable
-    override fun OwnOptions(options: DigitalClockOptions, onChange: (DigitalClockOptions) -> Unit) {
+    override fun lookPicture(options: DigitalClockOptions) = painterResource(options.look.picture)
+
+    @Composable
+    override fun OwnOptions(panel: Panel, options: DigitalClockOptions, onChange: (DigitalClockOptions) -> Unit) {
         LookOption(
             title = null,
             choices = DigitalLook.entries,
             selected = options.look,
             label = { it.label },
             picture = { painterResource(it.picture) },
+            style = options.style,
         ) {
             onChange(options.copy(look = it))
         }

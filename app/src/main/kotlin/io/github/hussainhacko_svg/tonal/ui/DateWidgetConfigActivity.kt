@@ -12,10 +12,10 @@ class DateWidgetConfigActivity : WidgetConfigActivity<DateWidgetOptions>(
     title = R.string.date_name,
     readOptions = DateWidgetOptions::from,
 ) {
-    override val ownTab = R.string.tab_content
+    override val ownPanels = listOf(Panel.Content)
 
     @Composable
-    override fun OwnOptions(options: DateWidgetOptions, onChange: (DateWidgetOptions) -> Unit) {
+    override fun OwnOptions(panel: Panel, options: DateWidgetOptions, onChange: (DateWidgetOptions) -> Unit) {
         SwitchOption(R.string.option_show_weekday, options.showWeekday) { onChange(options.copy(showWeekday = it)) }
     }
 }

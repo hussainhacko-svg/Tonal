@@ -5,10 +5,10 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,35 +27,29 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -65,7 +59,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -80,6 +73,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.hussainhacko_svg.tonal.R
+import io.github.hussainhacko_svg.tonal.data.Place
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.widgets.TonalWidget
 import io.github.hussainhacko_svg.tonal.widgets.WidgetOptions
@@ -101,13 +95,19 @@ abstract class WidgetConfigActivity<T : WidgetOptions<T>>(
     @param:StringRes private val title: Int,
     private val readOptions: (Preferences) -> T,
 ) : ComponentActivity() {
-    /** The choices that only this kind of widget has. */
-    @Composable
-    protected abstract fun OwnOptions(options: T, onChange: (T) -> Unit)
+    /** The panels with choices that only this kind of widget has. */
+    protected open val ownPanels: List<Panel> = listOf(Panel.Look)
 
-    /** The title of the tab with those choices. */
-    @get:StringRes
-    protected open val ownTab: Int = R.string.option_battery_look
+    /** The choices in one of [ownPanels]. */
+    @Composable
+    protected abstract fun OwnOptions(panel: Panel, options: T, onChange: (T) -> Unit)
+
+    /** A drawing of the chosen look, if there are several. */
+    @Composable
+    protected open fun lookPicture(options: T): Painter? = null
+
+    /** The place it shows, for a widget about a place. */
+    protected open fun place(options: T): Place? = null
 
     /** Something that changes when the preview must be drawn again with the same options. */
     @Composable
@@ -153,8 +153,12 @@ abstract class WidgetConfigActivity<T : WidgetOptions<T>>(
                         onCancel = ::finish,
                         onSave = { save(glanceId, appWidgetId, it) },
                         previewKey = { previewKey(it) },
-                        ownTab = ownTab,
-                        ownOptions = { options, onChange -> OwnOptions(options, onChange) },
+                        ownPanels = ownPanels,
+                        ownOptions = { panel, options, onChange -> OwnOptions(panel, options, onChange) },
+                        lookPicture = { lookPicture(it) },
+                        place = ::place,
+                        // Without a place there is nothing to show, so that comes first.
+                        firstPanel = Panel.Place.takeIf { Panel.Place in ownPanels && place(saved) == null },
                     )
                 }
             }
@@ -189,8 +193,10 @@ private fun <T : WidgetOptions<T>> optionsSaver(readOptions: (Preferences) -> T)
     },
 )
 
-private val STYLE_TABS = listOf(R.string.tab_background, R.string.tab_text, R.string.tab_shape)
-
+/**
+ * First an overview with a tile for each panel. An open panel has the tiles above it as a row, and
+ * the preview stays in view, so that every change can be seen.
+ */
 @Composable
 internal fun <T : WidgetOptions<T>> WidgetConfigScreen(
     @StringRes title: Int,
@@ -202,84 +208,145 @@ internal fun <T : WidgetOptions<T>> WidgetConfigScreen(
     onSave: (T) -> Unit,
     /** The preview does not get smaller than the widget can. */
     leastSize: DpSize = DpSize.Zero,
-    /** Whether this edits the style for new widgets, so that offering to save it as such makes no sense. */
+    /** Whether this edits the style for new widgets. The screen it opens from is the overview then. */
     isDefaultStyle: Boolean = false,
     previewKey: @Composable (T) -> Any? = { null },
-    /** The title for [ownOptions], if there are any. */
-    @StringRes ownTab: Int? = null,
-    ownOptions: @Composable (T, (T) -> Unit) -> Unit = { _, _ -> },
+    ownPanels: List<Panel> = emptyList(),
+    ownOptions: @Composable (Panel, T, (T) -> Unit) -> Unit = { _, _, _ -> },
+    lookPicture: @Composable (T) -> Painter? = { null },
+    place: (T) -> Place? = { null },
+    firstPanel: Panel? = null,
 ) {
     var options by rememberSaveable(stateSaver = optionsSaver(readOptions)) { mutableStateOf(initial) }
     var shownSize by rememberSaveable { mutableStateOf(PreviewSize.Own) }
+    var open by rememberSaveable { mutableStateOf(firstPanel) }
+    var isLeaving by rememberSaveable { mutableStateOf(false) }
     val setStyle = { style: WidgetStyle -> options = options.withStyle(style) }
-    val tabs = listOfNotNull(ownTab) + STYLE_TABS
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val panels = ownPanels + Panel.STYLE
+    val canGoToOverview = open != null && !isDefaultStyle
+    val goBack = {
+        when {
+            canGoToOverview -> open = null
+            options != initial -> isLeaving = true
+            else -> onCancel()
+        }
+    }
+    BackHandler(canGoToOverview || options != initial) { goBack() }
 
-    val header = @Composable { modifier: Modifier, showsPreview: Boolean ->
-        PreviewBackdrop(options.style, onCancel, modifier, stringResource(title)) {
-            if (!showsPreview) return@PreviewBackdrop
+    val preview = @Composable { modifier: Modifier, most: DpSize ->
+        PreviewCard(options.style, modifier) {
             // Keeps the options in place when the size changes.
-            Box(Modifier.heightIn(min = 180.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.heightIn(min = most.height).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                val size = (shownSize.size ?: previewSize).let {
+                    DpSize(it.width.coerceAtLeast(leastSize.width), it.height.coerceAtLeast(leastSize.height))
+                }
                 WidgetPreview(
                     widget = widget,
                     state = options.toPreferences(),
-                    size = (shownSize.size ?: previewSize).let {
-                        DpSize(it.width.coerceIn(leastSize.width, 300.dp), it.height.coerceIn(leastSize.height, 180.dp))
-                    },
+                    size = size,
                     key = previewKey(options),
+                    // Shrinks the finished drawing, because a widget may look different at a smaller size.
+                    scale = minOf(1f, most.width / size.width, most.height / size.height),
                 )
             }
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 PreviewSize.entries.forEach { SizeChip(stringResource(it.label), it == shownSize, options.style) { shownSize = it } }
             }
         }
     }
-    val choices = @Composable { modifier: Modifier ->
+    val overview = @Composable {
+        PanelTiles(
+            panels = panels,
+            style = options.style,
+            look = lookPicture(options),
+            place = place(options).let { if (it == null) stringResource(R.string.place_none) else it.name ?: stringResource(R.string.my_location) },
+        ) { open = it }
+        OpacityOption(options.style, setStyle)
+        StyleActions(options.style, setStyle)
+    }
+    val choices = @Composable { panel: Panel, modifier: Modifier ->
         Column(modifier) {
-            PillTabs(tabs, tab, Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) { tab = it }
-            // Each tab starts at its top.
-            key(tab) {
+            PanelTabs(panels, panel, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { open = it }
+            // Each panel starts at its top.
+            key(panel) {
                 Column(
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .navigationBarsPadding()
+                        .padding(horizontal = OPTION_MARGIN)
+                        .padding(top = 8.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    when (tabs[tab]) {
-                        R.string.tab_background -> BackgroundOptions(options.style, setStyle)
-                        R.string.tab_text -> TextOptions(options.style, setStyle)
-                        R.string.tab_shape -> ShapeOptions(options.style, setStyle)
-                        else -> Column { ownOptions(options) { options = it } }
+                    when (panel) {
+                        Panel.Color -> BackgroundOptions(options.style, setStyle)
+                        Panel.Text -> TextOptions(options.style, setStyle)
+                        Panel.Shape -> ShapeOptions(options.style, setStyle)
+                        else -> ownOptions(panel, options) { options = it }
                     }
-                    HorizontalDivider()
-                    StyleActions(options.style, setStyle, canReuse = !isDefaultStyle)
+                    if (isDefaultStyle) StyleActions(options.style, setStyle, canReuse = false)
                 }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                FilledTonalButton(onCancel, Modifier.widthIn(min = 128.dp).heightIn(min = 56.dp)) { Text(stringResource(R.string.cancel)) }
-                Button({ onSave(options) }, Modifier.weight(1f).heightIn(min = 56.dp)) { Text(stringResource(R.string.save)) }
             }
         }
     }
+    val sides = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
     Surface(color = MaterialTheme.colorScheme.surface) {
-        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).imePadding()) {
-            if (isLow) {
-                Row {
-                    header(Modifier.width(332.dp).fillMaxHeight().verticalScroll(rememberScrollState()), true)
-                    choices(Modifier.weight(1f).statusBarsPadding())
-                }
-            } else {
-                Column {
-                    // The keyboard needs the room when searching for a city.
-                    header(Modifier.fillMaxWidth(), WindowInsets.ime.getBottom(LocalDensity.current) == 0)
-                    choices(Modifier.weight(1f))
+        Column(Modifier.fillMaxSize().then(sides).imePadding()) {
+            WidgetTopBar(stringResource(title), goBack) {
+                Button({ onSave(options) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.save)) }
+            }
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val panel = open
+                if (isLow) {
+                    Row {
+                        Column(Modifier.width(332.dp).fillMaxHeight().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 12.dp, bottom = 12.dp)) {
+                            preview(Modifier.fillMaxWidth(), DpSize(280.dp, 160.dp))
+                        }
+                        if (panel == null) {
+                            Overview(Modifier.weight(1f), overview)
+                        } else {
+                            choices(panel, Modifier.weight(1f))
+                        }
+                    }
+                } else if (panel == null) {
+                    Overview(Modifier) {
+                        preview(Modifier.fillMaxWidth(), DpSize(300.dp, 230.dp))
+                        overview()
+                    }
+                } else {
+                    // Leaves at least half of a small screen for the options.
+                    val height = (this@BoxWithConstraints.maxHeight * 0.24f).coerceIn(110.dp, 180.dp)
+                    Column {
+                        // The keyboard needs the room when searching for a city.
+                        if (WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
+                            preview(Modifier.fillMaxWidth().padding(horizontal = 12.dp), DpSize(300.dp, height))
+                        }
+                        choices(panel, Modifier.weight(1f))
+                    }
                 }
             }
         }
+    }
+    if (isLeaving) {
+        AlertDialog(
+            onDismissRequest = { isLeaving = false },
+            title = { Text(stringResource(R.string.discard_title)) },
+            confirmButton = { TextButton(onCancel) { Text(stringResource(R.string.discard)) } },
+            dismissButton = { TextButton({ isLeaving = false }) { Text(stringResource(R.string.keep_editing)) } },
+        )
+    }
+}
+
+@Composable
+private fun Overview(modifier: Modifier, content: @Composable () -> Unit) {
+    Column(
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 12.dp).padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        content()
     }
 }
 
@@ -297,36 +364,6 @@ private fun SizeChip(label: String, isSelected: Boolean, style: WidgetStyle, onC
     ) {
         Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
             Text(label, style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
-
-@Composable
-private fun PillTabs(titles: List<Int>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Surface(modifier.fillMaxWidth(), shape = CircleShape, color = colors.surfaceContainerHigh) {
-        Row(Modifier.padding(4.dp).selectableGroup()) {
-            titles.forEachIndexed { index, title ->
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(CircleShape)
-                        .background(if (index == selected) colors.primary else Color.Transparent)
-                        .selectable(index == selected, role = Role.Tab, onClick = { onSelect(index) })
-                        .heightIn(min = 48.dp)
-                        .padding(horizontal = 4.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(title),
-                        color = if (index == selected) colors.onPrimary else colors.onSurfaceVariant,
-                        style = MaterialTheme.typography.titleSmall,
-                        // Large text shrinks rather than breaking a word.
-                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = MaterialTheme.typography.titleSmall.fontSize),
-                        maxLines = 1,
-                    )
-                }
-            }
         }
     }
 }

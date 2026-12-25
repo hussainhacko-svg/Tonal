@@ -18,6 +18,8 @@ New in the second beta (2026-12-25): sizes from 1x1 to full width, and several l
 
 New in `0.2.0-beta.1` (2026-12-25): a calendar widget with five looks, much faster pictures and previews in the app, quicker saving, a design pass over the app's screens, and a fix for colors that could get lost when adding a ready-made style (`0.1.0-beta.2` has that bug). All 75 device tests passed on both emulators. The minified release build was tried in Pixel Launcher on both: updating over `0.1.0-beta.2`; adding, changing, resizing (1x1 to full width) and removing a calendar; a new day; and current weather from "Choose a place" to live data. Tried on one only: restarting with a calendar and tapping it (Android 12); two calendars with different styles, setting the clock back, and a live forecast (Android 17). Home, the calendar page, the weather setup and Settings were seen at 200% font size in Arabic on Android 12; the calendar's own setup screen was not.
 
+Since `0.2.0-beta.1`, not released or committed (2026-12-25): the owner chose the "C Mosaic" mockup, and it was built the same day. The app now has a bar with three screens: Widgets (every widget on one page, laid out like a home screen), My style (the style for new widgets) and Settings. A setup screen starts with an overview of tiles; an open tile turns the others into a row under the preview, which stays in view. Previews also keep up while a slider moves, and show a large widget at its true size. All 80 device tests passed on both emulators. A minified release build was tried in Pixel Launcher on both: adding a clock in a ready-made style, then changing its corners. The new screens were seen in light on both, dark in English on Android 17, and at 200% font size and in landscape in Arabic on Android 12. Not tried with this build: updating over a beta, restarting, and the setup screens of the date, calendar and forecast widgets.
+
 Next steps:
 
 1. Settle the owner's decisions in [RELEASING.md](RELEASING.md).
@@ -55,7 +57,7 @@ Do not change these without asking.
 | Current weather | Temperature, condition, place | 1x1 to full width |
 | Forecast | Coming hours and days | 2x2 to full width |
 
-The app itself has a widget gallery, a page for each widget with ready-made styles, a configuration screen with live preview, and settings. Each widget adds a few choices of its own to the shared style.
+The app itself (`ui/TonalApp.kt`) has a widget gallery, the style for new widgets and settings, plus a page for each widget with ready-made styles and a setup screen with a live preview. The options on a setup screen are grouped in panels (`ui/Panel.kt`): color, text and shape for every widget, plus `ownPanels` for its own choices. Leaving with unsaved changes asks first.
 
 ### Looks
 
@@ -102,6 +104,8 @@ Chosen by the agent, not the owner. They can change for a good reason; tell the 
 - A manifest receiver does not get `ACTION_POWER_CONNECTED` or `ACTION_POWER_DISCONNECTED` (tested on Android 12 and 17). Instead, work that requires charging updates the battery widget. Android starts it once it considers the phone to be charging, which can take a while after plugging in. Nothing similar exists for unplugging, which shows at the next 15-minute update.
 - Glance draws at most five times a second, so its `compose` takes about 0.2 seconds however simple the widget is, and many at once can hang. The app draws its pictures with `TonalWidget.picture`, which takes a few milliseconds. It draws once, so nothing in it may wait for changes, such as `collectAsState` on a store.
 - `update` on a widget needs background work to start first, unless it is already running. Setup screens keep it running with `keepReady`: on the Android 12 emulator, a widget is redrawn about 0.06 seconds after Save instead of 0.33.
+- A preview must finish the drawing it started before it takes the newest options. Starting over on every change shows nothing new while a slider moves, on a phone that draws slower than the finger. `WidgetPreviewTest` checks this.
+- Widgets choose their layout by size, so preview them at their real size and shrink the finished picture with `scale`.
 - Nothing moves a date mark by itself. `NewDayAlarm` redraws calendars after midnight with an inexact alarm that does not wake the phone. `TIME_SET` and `TIMEZONE_CHANGED` reach manifest receivers.
 - Launchers put an update into the views they already have. Call `removeAllViews` before `addView`, or everything shows twice; `ReadyStylesTest` checks this.
 - Launchers cannot inflate `Space` in a RemoteViews layout. Use an empty `FrameLayout`.

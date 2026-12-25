@@ -39,12 +39,6 @@ import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastWidget
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherLook
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherPictures
 
-enum class WidgetCategory(@param:StringRes val label: Int) {
-    Time(R.string.category_time),
-    Battery(R.string.battery_name),
-    Weather(R.string.category_weather),
-}
-
 /** A complete look to start from. */
 class WidgetPreset(@param:StringRes val name: Int, val options: WidgetOptions<*>)
 
@@ -64,17 +58,14 @@ enum class WidgetKind(
     val receiver: Class<out GlanceAppWidgetReceiver>,
     @param:StringRes val title: Int,
     @param:StringRes val description: Int,
-    val category: WidgetCategory,
-    /** How many looks people can choose from, if there are several. */
-    val looks: Int?,
 ) {
-    DigitalClock(DigitalClockReceiver::class.java, R.string.digital_clock_name, R.string.digital_clock_description, WidgetCategory.Time, DigitalLook.entries.size),
-    AnalogClock(AnalogClockReceiver::class.java, R.string.analog_clock_name, R.string.analog_clock_description, WidgetCategory.Time, ClockFace.entries.size),
-    Battery(BatteryWidgetReceiver::class.java, R.string.battery_name, R.string.battery_description, WidgetCategory.Battery, BatteryLook.entries.size),
-    CurrentWeather(CurrentWeatherReceiver::class.java, R.string.current_weather_name, R.string.current_weather_description, WidgetCategory.Weather, WeatherLook.entries.size),
-    Date(DateWidgetReceiver::class.java, R.string.date_name, R.string.date_description, WidgetCategory.Time, null),
-    Calendar(CalendarReceiver::class.java, R.string.calendar_name, R.string.calendar_description, WidgetCategory.Time, CalendarLook.entries.size),
-    Forecast(ForecastReceiver::class.java, R.string.forecast_name, R.string.forecast_description, WidgetCategory.Weather, null),
+    DigitalClock(DigitalClockReceiver::class.java, R.string.digital_clock_name, R.string.digital_clock_description),
+    AnalogClock(AnalogClockReceiver::class.java, R.string.analog_clock_name, R.string.analog_clock_description),
+    Battery(BatteryWidgetReceiver::class.java, R.string.battery_name, R.string.battery_description),
+    CurrentWeather(CurrentWeatherReceiver::class.java, R.string.current_weather_name, R.string.current_weather_description),
+    Date(DateWidgetReceiver::class.java, R.string.date_name, R.string.date_description),
+    Calendar(CalendarReceiver::class.java, R.string.calendar_name, R.string.calendar_description),
+    Forecast(ForecastReceiver::class.java, R.string.forecast_name, R.string.forecast_description),
     ;
 
     /** Placed over the whole width, and shown that way in the app. */
@@ -90,24 +81,31 @@ enum class WidgetKind(
         Forecast -> ForecastWidget()
     }
 
-    /**
-     * What the home screen of the app shows. [style] is the one that new widgets start with. The
-     * others are wallpaper colors too, so that the widgets look like one set.
-     */
-    fun cover(style: WidgetStyle): WidgetOptions<*> = when (this) {
-        DigitalClock -> DigitalClockOptions(style, look = DigitalLook.LargeHours)
-        Battery -> BatteryWidgetOptions(WidgetStyle(WidgetColor(ColorFamily.WallpaperTertiary, 90)), BatteryLook.Fill, showStatus = false)
-        CurrentWeather -> CurrentWeatherOptions(WidgetStyle(WidgetColor(ColorFamily.WallpaperPrimary, 30)), pictures = WeatherPictures.Color)
-        Date -> DateWidgetOptions(WidgetStyle(WidgetColor(ColorFamily.WallpaperSecondary, 90)))
-        Calendar -> CalendarOptions(style, CalendarLook.Split)
-        else -> plain(style)
+    /** What the home screen of the app shows. Different colors, so that the widgets are easy to tell apart. */
+    fun cover(): WidgetOptions<*> = when (this) {
+        DigitalClock -> DigitalClockOptions(cover(ColorFamily.WallpaperPrimary, 40), look = DigitalLook.Stacked)
+        AnalogClock -> AnalogClockOptions(
+            // Only the clock face shows.
+            cover(ColorFamily.Blue, 80).copy(opacity = 0, text = WidgetColor(ColorFamily.Blue, 10)),
+            ClockFace.Cookie,
+            ClockMarkers.None,
+            hands = ClockHands.Bold,
+        )
+        Battery -> BatteryWidgetOptions(cover(ColorFamily.Orange, 90), BatteryLook.Ring, showStatus = false)
+        CurrentWeather -> CurrentWeatherOptions(cover(ColorFamily.WallpaperPrimary, 20), pictures = WeatherPictures.Color)
+        Date -> DateWidgetOptions(cover(ColorFamily.WallpaperTertiary, 30))
+        Calendar -> CalendarOptions(cover(ColorFamily.Purple, 90))
+        Forecast -> ForecastOptions(cover(ColorFamily.Blue, 90), pictures = WeatherPictures.Color)
     }
+
+    private fun cover(family: ColorFamily, grade: Int) = WidgetStyle(WidgetColor(family, grade), adaptsToDark = false)
 
     /** The first one is what a widget looks like when nobody chooses anything. */
     fun presets(style: WidgetStyle): List<WidgetPreset> =
-        listOf(WidgetPreset(R.string.style_yours, plain(style))) + ReadyStyle.entries.map { WidgetPreset(it.label, ready(it)) }
+        listOf(WidgetPreset(R.string.style_yours, yours(style))) + ReadyStyle.entries.map { WidgetPreset(it.label, ready(it)) }
 
-    private fun plain(style: WidgetStyle): WidgetOptions<*> = when (this) {
+    /** What it looks like in the saved style. */
+    fun yours(style: WidgetStyle): WidgetOptions<*> = when (this) {
         DigitalClock -> DigitalClockOptions(style)
         AnalogClock -> AnalogClockOptions(style)
         Battery -> BatteryWidgetOptions(style)

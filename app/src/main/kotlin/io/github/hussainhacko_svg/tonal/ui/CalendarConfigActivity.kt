@@ -24,13 +24,17 @@ class CalendarConfigActivity : WidgetConfigActivity<CalendarOptions>(
     readOptions = CalendarOptions::from,
 ) {
     @Composable
-    override fun OwnOptions(options: CalendarOptions, onChange: (CalendarOptions) -> Unit) {
+    override fun lookPicture(options: CalendarOptions) = painterResource(options.look.picture)
+
+    @Composable
+    override fun OwnOptions(panel: Panel, options: CalendarOptions, onChange: (CalendarOptions) -> Unit) {
         LookOption(
             title = null,
             choices = CalendarLook.entries,
             selected = options.look,
             label = { it.label },
             picture = { painterResource(it.picture) },
+            style = options.style,
         ) {
             onChange(options.copy(look = it))
         }
