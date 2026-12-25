@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.AnalogClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.ClockFace
+import io.github.hussainhacko_svg.tonal.widgets.clock.ClockHands
 import io.github.hussainhacko_svg.tonal.widgets.clock.ClockMarkers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -34,12 +35,26 @@ class AnalogClockTest {
     fun everyFaceAndMarkerLooksDifferent() {
         val options = ClockFace.entries.map { AnalogClockOptions(face = it) } +
             ClockMarkers.entries.map { AnalogClockOptions(face = ClockFace.Circle, markers = it) } +
+            ClockHands.entries.map { AnalogClockOptions(hands = it) } +
             AnalogClockOptions(showSeconds = true)
         val drawings = options.distinct().map { it to drawing(it) }
         val same = drawings.flatMap { (first, drawing) ->
             drawings.filter { (second, other) -> second !== first && other.sameAs(drawing) }.map { "$first looks like ${it.first}" }
         }
         assertTrue(same.joinToString("\n"), same.isEmpty())
+    }
+
+    @Test
+    fun everythingDrawsAtOneCell() {
+        val cases = SMALL_SIZES.flatMap { size ->
+            ClockFace.entries.flatMap { face ->
+                ClockHands.entries.zip(ClockMarkers.entries).map { (hands, markers) -> size to AnalogClockOptions(face = face, hands = hands, markers = markers) }
+            }
+        }
+        for ((case, views) in composeAll(cases) { (size, options) -> compose(AnalogClock(), options, size) }) {
+            val clock = views.show(case.first).findViewById<View>(R.id.analog_clock)
+            assertTrue("$case is ${clock.width} x ${clock.height}", clock.width >= 20 && clock.width - clock.height in -1..1)
+        }
     }
 
     @Test

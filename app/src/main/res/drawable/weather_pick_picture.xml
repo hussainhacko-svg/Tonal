@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn for Tonal. For choosing the look. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.7"
+        android:scaleY="0.7"
+        android:translateX="3.6"
+        android:translateY="0">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M7,12a5,5 0,1 1,10 0a5,5 0,1 1,-10 0zM19.7,12.9L22.2,12.9A0.9,0.9 0,0 0,22.2 11.1L19.7,11.1A0.9,0.9 0,0 0,19.7 12.9zM16.81,18.08L18.58,19.85A0.9,0.9 0,0 0,19.85 18.58L18.08,16.81A0.9,0.9 0,0 0,16.81 18.08zM11.1,19.7L11.1,22.2A0.9,0.9 0,0 0,12.9 22.2L12.9,19.7A0.9,0.9 0,0 0,11.1 19.7zM5.92,16.81L4.15,18.58A0.9,0.9 0,0 0,5.42 19.85L7.19,18.08A0.9,0.9 0,0 0,5.92 16.81zM4.3,11.1L1.8,11.1A0.9,0.9 0,0 0,1.8 12.9L4.3,12.9A0.9,0.9 0,0 0,4.3 11.1zM7.19,5.92L5.42,4.15A0.9,0.9 0,0 0,4.15 5.42L5.92,7.19A0.9,0.9 0,0 0,7.19 5.92zM12.9,4.3L12.9,1.8A0.9,0.9 0,0 0,11.1 1.8L11.1,4.3A0.9,0.9 0,0 0,12.9 4.3zM18.08,7.19L19.85,5.42A0.9,0.9 0,0 0,18.58 4.15L16.81,5.92A0.9,0.9 0,0 0,18.08 7.19z" />
+    </group>
+    <group
+        android:scaleX="0.33"
+        android:scaleY="0.33"
+        android:translateX="7"
+        android:translateY="16.5">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M2,4H10V6.4L6.5,20H3.9L7.3,6.5H2zM13,4H20V6.4H15.3V10H17C20,10 21,12 21,15C21,18.5 19.5,20 16.5,20H13V17.6H16.3C17.9,17.6 18.6,16.8 18.6,15C18.6,13.2 17.9,12.4 16.3,12.4H13zM24.5,3a2.3,2.3 0,1 1,0 4.6a2.3,2.3 0,1 1,0 -4.6zM24.5,4.4a0.9,0.9 0,1 0,0 1.8a0.9,0.9 0,1 0,0 -1.8z" />
+    </group>
+</vector>

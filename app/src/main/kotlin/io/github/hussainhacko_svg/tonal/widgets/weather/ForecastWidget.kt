@@ -1,6 +1,5 @@
 package io.github.hussainhacko_svg.tonal.widgets.weather
 
-import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceAtLeast
@@ -19,7 +18,6 @@ import androidx.glance.layout.height
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import io.github.hussainhacko_svg.tonal.R
-import io.github.hussainhacko_svg.tonal.design.StyledIcon
 import io.github.hussainhacko_svg.tonal.design.StyledText
 import io.github.hussainhacko_svg.tonal.design.WidgetAlignment
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
@@ -31,6 +29,7 @@ private val COLUMN = 50.dp
 private val MIN_ROW = 22.dp
 private val MAX_ROW = 40.dp
 private val GAP = 6.dp
+private val NARROW = 130.dp
 
 class ForecastWidget : WeatherWidget<ForecastOptions>(
     configActivity = "io.github.hussainhacko_svg.tonal.ui.ForecastConfigActivity",
@@ -95,7 +94,7 @@ private fun Header(style: WidgetStyle, texts: WeatherTexts, size: DpSize) {
 }
 
 @Composable
-private fun Hours(style: WidgetStyle, view: WeatherView.Ready, texts: WeatherTexts, space: DpSize) {
+internal fun Hours(style: WidgetStyle, view: WeatherView.Ready, texts: WeatherTexts, space: DpSize) {
     val now = LocalContext.current.getString(R.string.now)
     val hours = listOf(view.current) + view.weather.hoursAfter(view.now)
     Columns(space, hours.size) { index, size ->
@@ -104,7 +103,8 @@ private fun Hours(style: WidgetStyle, view: WeatherView.Ready, texts: WeatherTex
             style = style,
             size = size,
             label = if (index == 0) now else texts.hour(hour.time),
-            icon = WeatherCondition.of(hour.code).icon(hour.isDay),
+            code = hour.code,
+            isDay = hour.isDay,
             values = listOf(texts.temperature(hour.temperature)),
         )
     }
@@ -119,7 +119,8 @@ private fun DayColumns(style: WidgetStyle, view: WeatherView.Ready, texts: Weath
             style = style,
             size = size,
             label = texts.day(day.time),
-            icon = WeatherCondition.of(day.code).icon(isDay = true),
+            code = day.code,
+            isDay = true,
             // With both temperatures, a low widget would have no room for the picture.
             values = listOf(day.high, day.low).take(if (size.height < 76.dp) 1 else 2).map(texts::temperature),
         )
@@ -138,7 +139,7 @@ private fun Columns(space: DpSize, available: Int, column: @Composable (Int, DpS
 
 /** A label, an icon and one or two temperatures, of which the first is the main one. */
 @Composable
-private fun ForecastColumn(style: WidgetStyle, size: DpSize, label: String, @DrawableRes icon: Int, values: List<String>) {
+private fun ForecastColumn(style: WidgetStyle, size: DpSize, label: String, code: Int, isDay: Boolean, values: List<String>) {
     // Kept small, so that short and long labels come out equally large.
     val textHeight = (size.height / (values.size + 3)).coerceAtLeast(MIN_LINE).coerceAtMost(24.dp)
     val labelHeight = textHeight.coerceAtMost(18.dp)
@@ -151,7 +152,7 @@ private fun ForecastColumn(style: WidgetStyle, size: DpSize, label: String, @Dra
     ) {
         StyledText(label, style, style.shownAccent, textWidth.height(labelHeight), WidgetAlignment.Center)
         Spacer(GlanceModifier.height(2.dp))
-        StyledIcon(icon, style, style.shownText, GlanceModifier.size(iconSize))
+        WeatherPicture(code, isDay, style, GlanceModifier.size(iconSize))
         Spacer(GlanceModifier.height(2.dp))
         values.forEachIndexed { index, value ->
             val color = if (index == 0) style.shownText else style.shownAccent
@@ -164,6 +165,8 @@ private fun ForecastColumn(style: WidgetStyle, size: DpSize, label: String, @Dra
 private fun DayRows(style: WidgetStyle, view: WeatherView.Ready, texts: WeatherTexts, space: DpSize) {
     val days = view.weather.daysFrom(view.now).take((space.height / MIN_ROW).toInt())
     if (days.isEmpty()) return
+    // Two cells have no room for both temperatures.
+    val isNarrow = space.width < NARROW
     val rowHeight = (space.height / days.size).coerceAtMost(MAX_ROW)
     val textHeight = (rowHeight * 0.8f).coerceAtMost(22.dp).coerceAtLeast(MIN_LINE)
     Column(GlanceModifier.fillMaxWidth().height(space.height), verticalAlignment = Alignment.CenterVertically) {
@@ -171,9 +174,9 @@ private fun DayRows(style: WidgetStyle, view: WeatherView.Ready, texts: WeatherT
             Row(GlanceModifier.fillMaxWidth().height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
                 fun part(share: Float) = GlanceModifier.width(space.width * share).height(textHeight)
                 StyledText(texts.day(day.time), style, style.shownText, part(0.4f), WidgetAlignment.Start)
-                StyledIcon(WeatherCondition.of(day.code).icon(isDay = true), style, style.shownText, part(0.2f).height(rowHeight - 4.dp))
-                StyledText(texts.temperature(day.high), style, style.shownText, part(0.2f), WidgetAlignment.End)
-                StyledText(texts.temperature(day.low), style, style.shownAccent, part(0.2f), WidgetAlignment.End)
+                WeatherPicture(day.code, isDay = true, style, part(0.2f).height(rowHeight - 4.dp))
+                StyledText(texts.temperature(day.high), style, style.shownText, part(if (isNarrow) 0.4f else 0.2f), WidgetAlignment.End)
+                if (!isNarrow) StyledText(texts.temperature(day.low), style, style.shownAccent, part(0.2f), WidgetAlignment.End)
             }
         }
     }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For choosing numbers. Reads 12 and 6. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="400dp"
+    android:height="400dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100"
+    tools:ignore="VectorRaster">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M22,30L36,18H43V82H33V32L22,40z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M54,34C54,8 90,10 88,36C87,50 72,60 66,73H88V82H53C53,60 78,48 78,35C78,22 64,23 64,34z" />
+</vector>

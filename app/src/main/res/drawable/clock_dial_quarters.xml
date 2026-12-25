@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large, because AnalogClock shrinks its drawings to fit but never enlarges them. Tinted when drawn. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="400dp"
+    android:height="400dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100"
+    tools:ignore="VectorRaster">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M48.5,9L51.5,9L51.5,19L48.5,19z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M91,48.5L91,51.5L81,51.5L81,48.5z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M51.5,91L48.5,91L48.5,81L51.5,81z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M9,51.5L9,48.5L19,48.5L19,51.5z" />
+</vector>

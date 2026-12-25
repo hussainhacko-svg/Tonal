@@ -75,10 +75,17 @@ private val NUMBER_SLOTS = mapOf(12 to R.id.analog_12, 3 to R.id.analog_3, 6 to 
 
 private fun analogViews(context: Context, options: AnalogClockOptions, locale: Locale, dial: Dp): RemoteViews {
     val style = options.style
-    val markers = options.markers.takeIf { it != ClockMarkers.Numbers || dial >= MIN_DIAL_FOR_NUMBERS } ?: ClockMarkers.Dots
+    val markers = when (options.markers) {
+        ClockMarkers.Numbers if dial < MIN_DIAL_FOR_NUMBERS -> ClockMarkers.Dots
+        // Sixty marks would run into each other.
+        ClockMarkers.Minutes if dial < MIN_DIAL_FOR_NUMBERS -> ClockMarkers.Lines
+        else -> options.markers
+    }
     val hands = RemoteViews(context.packageName, R.layout.analog_hands).apply {
         fun setPart(name: String, drawing: Int) = setIcon(R.id.analog_clock, "set$name", Icon.createWithResource(context, drawing))
         setPart("Dial", markers.dial)
+        setPart("HourHand", options.hands.hour)
+        setPart("MinuteHand", options.hands.minute)
         style.shownAccent.applyTintTo(this, R.id.analog_clock, "setDialTintList", style.swapsInDark)
         style.shownText.applyTintTo(this, R.id.analog_clock, "setHourHandTintList", style.swapsInDark)
         style.shownText.applyTintTo(this, R.id.analog_clock, "setMinuteHandTintList", style.swapsInDark)

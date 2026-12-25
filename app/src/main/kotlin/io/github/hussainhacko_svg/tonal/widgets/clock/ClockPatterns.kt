@@ -21,6 +21,8 @@ internal fun dayPeriodIndices(pattern: String): List<Int> {
 
 /** Puts the hour above the minutes, keeping the locale's hour style, such as "h" or "HH". */
 internal fun stacked(pattern: String): String {
-    val hour = pattern.dropWhile { it !in HOUR }.takeWhile { it in HOUR }
-    return "$hour\nmm"
+    return "${hourOnly(pattern)}\nmm"
 }
+
+/** The hour in the locale's own style, such as "h" or "HH". */
+internal fun hourOnly(pattern: String): String = pattern.dropWhile { it !in HOUR }.takeWhile { it in HOUR }

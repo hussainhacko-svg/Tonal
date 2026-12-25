@@ -1,0 +1,209 @@
+package io.github.hussainhacko_svg.tonal.ui
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import io.github.hussainhacko_svg.tonal.R
+import io.github.hussainhacko_svg.tonal.design.DefaultStyle
+import io.github.hussainhacko_svg.tonal.design.WidgetStyle
+import kotlinx.coroutines.launch
+
+private const val KIND = "kind"
+
+/** One widget with its ready-made styles, to add it to the home screen. */
+class WidgetPageActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        val kind = WidgetKind.entries.find { it.name == intent.getStringExtra(KIND) }
+        if (kind == null) {
+            finish()
+            return
+        }
+        setContent {
+            TonalTheme {
+                WidgetPage(kind, onBack = ::finish)
+            }
+        }
+    }
+
+    companion object {
+        fun intent(context: Context, kind: WidgetKind): Intent = Intent(context, WidgetPageActivity::class.java).putExtra(KIND, kind.name)
+    }
+}
+
+/** Large enough to look like the placed widget. The thumbnails shrink it. */
+private val WidgetKind.previewSize: DpSize
+    get() = if (this == WidgetKind.Forecast) DpSize(300.dp, 212.dp) else DpSize(212.dp, 212.dp)
+
+/** About the size of a newly placed widget. The launcher does not shrink a larger picture. */
+private val WidgetKind.placedSize: DpSize
+    get() = if (this == WidgetKind.Forecast) DpSize(300.dp, 190.dp) else DpSize(155.dp, 200.dp)
+
+private val THUMBNAIL = DpSize(150.dp, 150.dp)
+
+@Composable
+private fun WidgetPage(kind: WidgetKind, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val style by remember { DefaultStyle.flow(context) }.collectAsState(WidgetStyle())
+    val presets = remember(style) { kind.presets(style) }
+    val widget = remember { kind.newWidget() }
+    var chosen by rememberSaveable { mutableIntStateOf(0) }
+    var unsupported by remember { mutableStateOf(false) }
+    val options = presets[chosen].options
+
+    val header = @Composable { modifier: Modifier ->
+        PreviewBackdrop(options.style, onBack, modifier) {
+            WidgetPreview(widget, remember(options) { options.toPreferences() }, kind.previewSize, Modifier.padding(bottom = 12.dp))
+        }
+    }
+    val details = @Composable { modifier: Modifier ->
+        Column(modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(kind.title), style = MaterialTheme.typography.headlineMedium)
+            Text(
+                text = stringResource(kind.description),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(if (kind == WidgetKind.Forecast) R.string.sizes_from_2x2 else R.string.sizes_from_1x1),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OptionTitle(stringResource(R.string.ready_styles))
+            PresetGrid(kind, presets, chosen) { chosen = it }
+        }
+    }
+    val add = @Composable {
+        Column(
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (unsupported) Text(stringResource(R.string.add_unsupported), style = MaterialTheme.typography.bodyMedium)
+            Button(
+                onClick = { scope.launch { unsupported = !requestPin(context, kind, options, kind.placedSize) } },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) {
+                Text(stringResource(R.string.add_to_home_screen), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+            if (isLow) {
+                Row {
+                    header(Modifier.width(332.dp).fillMaxHeight().verticalScroll(rememberScrollState()))
+                    Column(Modifier.weight(1f).statusBarsPadding()) {
+                        details(Modifier.weight(1f).verticalScroll(rememberScrollState()))
+                        add()
+                    }
+                }
+            } else {
+                Column {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                        header(Modifier.fillMaxWidth())
+                        details(Modifier)
+                    }
+                    add()
+                }
+                StatusBarBackdrop(options.style)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PresetGrid(kind: WidgetKind, presets: List<WidgetPreset>, chosen: Int, onChoose: (Int) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Large text needs wider columns.
+        val columns = (maxWidth / (84.dp * LocalDensity.current.fontScale)).toInt().coerceIn(2, presets.size)
+        val width = maxWidth / columns
+        Column(Modifier.selectableGroup()) {
+            presets.withIndex().chunked(columns).forEach { row ->
+                Row(Modifier.fillMaxWidth()) {
+                    row.forEach { (index, preset) ->
+                        Preset(kind, preset, index == chosen, width, Modifier.weight(1f)) { onChoose(index) }
+                    }
+                    if (row.size < columns) Spacer(Modifier.weight((columns - row.size).toFloat()))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Preset(kind: WidgetKind, preset: WidgetPreset, isChosen: Boolean, width: Dp, modifier: Modifier, onClick: () -> Unit) {
+    val shape = MaterialTheme.shapes.extraLarge
+    Surface(
+        modifier = modifier.padding(3.dp).clip(shape).selectable(isChosen, role = Role.RadioButton, onClick = onClick),
+        shape = shape,
+        // Sets the lightest and darkest styles apart from the screen.
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = if (isChosen) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
+    ) {
+        Column(
+            modifier = Modifier.padding(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            WidgetPreview(
+                widget = remember { kind.newWidget() },
+                state = remember(preset) { preset.options.toPreferences() },
+                size = THUMBNAIL,
+                scale = ((width - 18.dp) / THUMBNAIL.width).coerceAtMost(0.8f),
+            )
+            Text(stringResource(preset.name), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        }
+    }
+}

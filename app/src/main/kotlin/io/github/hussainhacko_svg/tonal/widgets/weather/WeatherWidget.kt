@@ -8,6 +8,7 @@ import android.content.Intent
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -19,6 +20,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.SizeMode
@@ -34,11 +36,14 @@ import io.github.hussainhacko_svg.tonal.data.Place
 import io.github.hussainhacko_svg.tonal.data.WeatherRecord
 import io.github.hussainhacko_svg.tonal.data.WeatherRepository
 import io.github.hussainhacko_svg.tonal.data.WeatherStore
+import io.github.hussainhacko_svg.tonal.design.StyledIcon
 import io.github.hussainhacko_svg.tonal.design.StyledText
+import io.github.hussainhacko_svg.tonal.design.WidgetAlignment
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.design.WidgetSurface
 import io.github.hussainhacko_svg.tonal.widgets.AppLocale
 import io.github.hussainhacko_svg.tonal.widgets.loadWidgetState
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.ZoneId
@@ -50,6 +55,11 @@ import kotlinx.coroutines.flow.flowOf
 
 /** The least height for a line of text. Arabic needs the most. */
 internal val MIN_LINE = 14.dp
+
+private val MIN_MESSAGE_WIDTH = 60.dp
+
+/** Smaller than any weather widget could be before one cell was possible, so older widgets stay the same. */
+internal fun isTiny(size: DpSize) = size.width < 110.dp || size.height < 40.dp
 
 private val SAMPLE_PLACE = Place.at(name = null, 0.0, 0.0)
 
@@ -90,9 +100,13 @@ abstract class WeatherWidget<T : WeatherOptions<T>>(
     @Composable
     private fun WeatherContent(options: T, view: WeatherView, onClick: PendingIntent, locale: Locale) {
         val context = LocalContext.current
-        WidgetSurface(options.style, onClick) { space ->
+        // One cell needs all its room, whatever the text size.
+        val style = if (isTiny(LocalSize.current)) options.style.copy(textSize = 100) else options.style
+        WidgetSurface(style, onClick) { space ->
             when (view) {
-                is WeatherView.Ready -> Content(options, view, WeatherTexts(context, locale, options, view), space)
+                is WeatherView.Ready -> CompositionLocalProvider(LocalWeatherPictures provides options.pictures) {
+                    Content(options, view, WeatherTexts(context, locale, options, view), space)
+                }
                 WeatherView.NoPlace -> Message(R.string.weather_no_place, options.style, space, locale)
                 WeatherView.Loading -> Message(R.string.loading, options.style, space, locale, maxLines = 1)
                 WeatherView.Unavailable -> Message(R.string.weather_unavailable, options.style, space, locale)
@@ -124,6 +138,23 @@ abstract class WeatherWidget<T : WeatherOptions<T>>(
 @Composable
 private fun Message(@StringRes message: Int, style: WidgetStyle, space: DpSize, locale: Locale, maxLines: Int = 3) {
     // Limited, because text fills its space and a message should not shout.
+    if (space.width < MIN_MESSAGE_WIDTH) {
+        // Words would be cut off. Tapping does what the picture shows.
+        val picture = when (message) {
+            R.string.weather_no_place -> R.drawable.ic_place
+            R.string.weather_unavailable -> R.drawable.ic_retry
+            else -> null
+        }
+        if (picture == null) {
+            // Text fills its space, so without a limit the dots would be wider than the widget.
+            Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                StyledText("…", style, style.shownText, GlanceModifier.fillMaxWidth().height(min(space.height, 24.dp)), WidgetAlignment.Center)
+            }
+        } else {
+            StyledIcon(picture, style, style.shownText, GlanceModifier.fillMaxSize())
+        }
+        return
+    }
     val height = min(space.height, 24.dp * maxLines)
     Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         StyledText(
@@ -159,6 +190,15 @@ internal class WeatherTexts(
     val shortNote: String? = if (view.isOld && !view.isUpdating) updatedAt() else note
 
     fun temperature(celsius: Double): String = options.unit.format(celsius, locale)
+
+    /** How long ago the weather was measured, in whole hours or days. */
+    fun age(isShort: Boolean): String {
+        val hours = ((view.now - view.weather.fetchedAt) / (60 * 60 * 1000L)).coerceAtLeast(1)
+        val isDays = hours >= 48
+        val number = NumberFormat.getIntegerInstance(locale).format(if (isDays) hours / 24 else hours)
+        val age = context.getString(if (isDays) R.string.age_days else R.string.age_hours, number)
+        return if (isShort) age else context.getString(R.string.age_ago, age)
+    }
 
     fun condition(code: Int): String = context.getString(WeatherCondition.of(code).label)
 

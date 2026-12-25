@@ -14,6 +14,14 @@ enum class BatteryLook(@param:StringRes val label: Int) {
     Ring(R.string.battery_look_ring),
     Bar(R.string.battery_look_bar),
     Number(R.string.battery_look_number),
+    Fill(R.string.battery_look_fill),
+    Segments(R.string.battery_look_segments),
+    Outline(R.string.battery_look_outline),
+    Wave(R.string.battery_look_wave),
+    ;
+
+    /** Whether [drawBattery] draws it, instead of a ProgressBar. */
+    val isPicture: Boolean get() = this in listOf(Fill, Segments, Outline, Wave)
 }
 
 data class BatteryWidgetOptions(

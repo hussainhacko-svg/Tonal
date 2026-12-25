@@ -11,7 +11,7 @@ These apply to every change. To make an exception, get the owner's agreement and
 
 ## Design
 
-- App screens take all colors from Material 3 color roles, paired correctly (`onPrimary` on `primary`). Widgets take them from `WidgetStyle`. No hardcoded colors.
+- App screens take all colors from Material 3 color roles, paired correctly (`onPrimary` on `primary`). Widgets take them from `WidgetStyle`, and so does the area behind a widget's preview (`PreviewBackdrop`). No hardcoded colors.
 - Every widget that can be styled supports the whole shared style. Add new style options to the shared system, not to one widget.
 - Text contrast is at least 4.5:1, or 3:1 for large text and icons, against the widget's own background. When the background is transparent enough for the wallpaper to affect this, tell the user.
 - Use the system widget corner radius unless the user chooses other corners.

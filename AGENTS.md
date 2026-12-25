@@ -14,6 +14,8 @@ All six version 1 widgets, the gallery and the settings were built by 2026-12-24
 
 The first beta is `0.1.0-beta.1` (version code 1), published as a GitHub pre-release. Every new release needs a higher version code and the same signing key.
 
+After the beta, on the branch `more-sizes-and-looks` (2026-12-25, not released): sizes from 1x1 to full width, and several looks for the clocks, battery and current weather. The device tests passed on both emulators. A minified release build was tried in Pixel Launcher: updating over the beta, adding, choosing looks and restarting on both; resizing to 1x1 and full width and removing on both; two copies with different looks on Android 17. The setup screens were seen in dark mode and at 200% font size. The owner then chose icon B and the app design from the mockups, and both were built the same day: a home screen with a featured widget and categories, a page for each widget with eight ready-made styles, and new setup screens. All 66 device tests passed on both emulators. The minified release build was tried in Pixel Launcher on both: updating over the beta, adding a widget with a ready-made style, and restarting. The new screens were seen in light on both, dark in Arabic on Android 12, at 200% font size in English on Android 17, and in landscape. The themed (one-color) icon was seen in light and dark on Android 17.
+
 Next steps:
 
 1. Settle the owner's decisions in [RELEASING.md](RELEASING.md).
@@ -41,16 +43,24 @@ Do not change these without asking.
 
 ## Version 1
 
-| Widget | Shows | Target sizes (columns x rows) |
+| Widget | Shows | Sizes (columns x rows) |
 |---|---|---|
-| Digital clock | Time, with the date when space allows | 2x1, 2x2, 4x2 |
-| Analog clock | Clock face in a choice of shapes | 2x2, 4x4 |
-| Date | Weekday, day, month | 1x1, 2x1, 2x2 |
-| Battery | Level and charging state | 1x1, 2x1, 2x2 |
-| Current weather | Temperature, condition, place | 2x1, 2x2 |
-| Forecast | Coming hours and days | 4x2, 4x4 |
+| Digital clock | Time, with the date when space allows | 1x1 to full width |
+| Analog clock | Clock face in a choice of shapes | 1x1 to full width |
+| Date | Weekday, day, month | 1x1 to full width |
+| Battery | Level and charging state | 1x1 to full width |
+| Current weather | Temperature, condition, place | 1x1 to full width |
+| Forecast | Coming hours and days | 2x2 to full width |
 
-The app itself has a widget gallery, a configuration screen with live preview for each widget, and settings. Each widget adds a few choices of its own to the shared style.
+The app itself has a widget gallery, a page for each widget with ready-made styles, a configuration screen with live preview, and settings. Each widget adds a few choices of its own to the shared style.
+
+### Looks
+
+Besides the shared style, the clocks, battery and current weather have several looks, chosen from small pictures (`ui/LookOption.kt`). A new look follows the whole shared style, falls back to a simpler one where it does not fit, and never changes what already placed widgets show. Text position has no effect where there is no free space to move in: digital tiles, one-cell weather, and the first and last items of a row.
+
+### Ready-made styles
+
+`ui/WidgetCatalog.kt` lists every widget with its presets. "Yours" is the saved default style; the others combine shared colors and fonts with looks of that widget. The app sends the chosen options along when it asks the launcher to add the widget, and `WidgetAddedReceiver` stores them once the launcher says it was placed. If a launcher never says so, the widget keeps the default style.
 
 ### Shared style
 
@@ -58,7 +68,7 @@ The app itself has a widget gallery, a configuration screen with live preview fo
 - **Text:** font, size, position, and main and secondary color. Only grades that are readable on the background are offered.
 - **Shape:** corners, and a border with its own color.
 
-The code is in `design` (`WidgetStyle`, `WidgetColor`, `WidgetSurface`, `setStyledClock`) and `ui/StyleOptions.kt`. A new widget draws inside `WidgetSurface`, uses `SizeMode.Exact`, loads its options with `loadWidgetState`, and shows `StyleOptions` and `StyleActions` on its configuration screen. Text that is not a clock needs its own `styled_text` layout for each font.
+The code is in `design` (`WidgetStyle`, `WidgetColor`, `WidgetSurface`, `setStyledClock`) and `ui/StyleOptions.kt`. A new widget draws inside `WidgetSurface`, uses `SizeMode.Exact`, and loads its options with `loadWidgetState`. Its setup screen extends `WidgetConfigActivity`, and it needs an entry in `WidgetKind`. Text that is not a clock needs its own `styled_text` layout for each font.
 
 **Not in version 1:** world clock, countdown, notes, to-do, photo, calendar, music, Bluetooth battery.
 
@@ -87,6 +97,7 @@ Chosen by the agent, not the owner. They can change for a good reason; tell the 
 - WorkManager adds four install-time permissions, none of which prompt the user: wake lock, network state, start at boot and foreground service.
 - Periodic work runs at most every 15 minutes, and often later. The battery level will lag.
 - A manifest receiver does not get `ACTION_POWER_CONNECTED` or `ACTION_POWER_DISCONNECTED` (tested on Android 12 and 17). Instead, work that requires charging updates the battery widget. Android starts it once it considers the phone to be charging, which can take a while after plugging in. Nothing similar exists for unplugging, which shows at the next 15-minute update.
+- Composing many widgets at once can make Glance hang. In the app, draw them with `WidgetPreview` or `composeWidget`, which limit how many run and try again.
 - Launchers cannot inflate `Space` in a RemoteViews layout. Use an empty `FrameLayout`.
 - Launchers save and restore the state of widget views. A `ProgressBar` needs `saveEnabled="false"`, or an old level replaces the current one.
 - `AnalogClock` shrinks its drawings to fit but never enlarges them, so the clock drawings are large.

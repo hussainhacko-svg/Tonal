@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.painterResource
 import androidx.datastore.preferences.core.Preferences
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.data.WeatherStore
@@ -16,7 +17,9 @@ import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastOptions
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastReceiver
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastWidget
 import io.github.hussainhacko_svg.tonal.widgets.weather.TemperatureUnit
+import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherLook
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherOptions
+import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherPictures
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherWidget
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherWidgetReceiver
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherWork
@@ -30,11 +33,16 @@ abstract class WeatherConfigActivity<T : WeatherOptions<T>>(
     @StringRes title: Int,
     readOptions: (Preferences) -> T,
 ) : WidgetConfigActivity<T>(widget, receiver, title, readOptions) {
+    override val ownTab = R.string.category_weather
+
     @Composable
     override fun OwnOptions(options: T, onChange: (T) -> Unit) {
         PlaceOption(options.place) { onChange(options.withPlace(it)) }
         ChoiceOption(R.string.option_unit, TemperatureUnit.entries, options.unit, { it.label }) {
             onChange(options.withUnit(it))
+        }
+        ChoiceOption(R.string.option_pictures, WeatherPictures.entries, options.pictures, { it.label }) {
+            onChange(options.withPictures(it))
         }
     }
 
@@ -57,7 +65,29 @@ class CurrentWeatherConfigActivity : WeatherConfigActivity<CurrentWeatherOptions
     receiver = CurrentWeatherReceiver::class.java,
     title = R.string.current_weather_name,
     readOptions = CurrentWeatherOptions::from,
-)
+) {
+    @Composable
+    override fun OwnOptions(options: CurrentWeatherOptions, onChange: (CurrentWeatherOptions) -> Unit) {
+        LookOption(
+            title = R.string.option_battery_look,
+            choices = WeatherLook.entries,
+            selected = options.look,
+            label = { it.label },
+            picture = { painterResource(it.picture) },
+        ) {
+            onChange(options.copy(look = it))
+        }
+        super.OwnOptions(options, onChange)
+    }
+}
+
+private val WeatherLook.picture: Int
+    get() = when (this) {
+        WeatherLook.Standard -> R.drawable.weather_pick_standard
+        WeatherLook.Temperature -> R.drawable.weather_pick_temperature
+        WeatherLook.Picture -> R.drawable.weather_pick_picture
+        WeatherLook.Card -> R.drawable.weather_pick_card
+    }
 
 class ForecastConfigActivity : WeatherConfigActivity<ForecastOptions>(
     widget = ForecastWidget(),

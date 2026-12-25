@@ -4,21 +4,16 @@ import android.graphics.Typeface
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,28 +34,9 @@ import io.github.hussainhacko_svg.tonal.design.WidgetFont
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import kotlinx.coroutines.launch
 
-private val TABS = listOf(R.string.tab_background, R.string.tab_text, R.string.tab_shape)
-
-/** The style controls shared by every widget's configuration screen. */
+/** Shared by every widget's setup screen. */
 @Composable
-fun StyleOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    PrimaryTabRow(selectedTabIndex = tab) {
-        TABS.forEachIndexed { index, title ->
-            Tab(selected = tab == index, onClick = { tab = index }, text = { Text(stringResource(title)) })
-        }
-    }
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        when (tab) {
-            0 -> BackgroundOptions(style, onChange)
-            1 -> TextOptions(style, onChange)
-            else -> ShapeOptions(style, onChange)
-        }
-    }
-}
-
-@Composable
-private fun BackgroundOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
+internal fun BackgroundOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
     ColorOption(R.string.option_color, style.background, WidgetColor.GRADES) { onChange(style.copy(background = it)) }
     PercentOption(R.string.option_opacity, style.opacity, minimum = 0) { onChange(style.copy(opacity = it)) }
     if (style.dependsOnWallpaper) {
@@ -84,8 +60,9 @@ private fun BackgroundOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Uni
     }
 }
 
+/** Shared by every widget's setup screen. */
 @Composable
-private fun TextOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
+internal fun TextOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
     ChoiceOption(R.string.option_font, WidgetFont.entries, style.font, { it.label }, { it.fontFamily }) {
         onChange(style.copy(font = it))
     }
@@ -103,8 +80,9 @@ private fun TextOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
     }
 }
 
+/** Shared by every widget's setup screen. */
 @Composable
-private fun ShapeOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
+internal fun ShapeOptions(style: WidgetStyle, onChange: (WidgetStyle) -> Unit) {
     ChoiceOption(R.string.option_corners, WidgetCorners.entries, style.corners, { it.label }) {
         onChange(style.copy(corners = it))
     }

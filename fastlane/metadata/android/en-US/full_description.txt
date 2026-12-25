@@ -8,6 +8,8 @@ Widgets:
 * Current weather
 * Forecast for the coming hours and days
 
+The clocks, battery and current weather come in several looks, and in every size from a single cell to the full width of your screen.
+
 Every widget can have its own style: color, opacity, gradient, font, text size, position, corners and border. Only text colors that are readable on your background are offered.
 
 Private by design: no ads, tracking or accounts. The internet is used only for weather and city search. Your approximate location is optional, and never used in the background.

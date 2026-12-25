@@ -36,16 +36,20 @@ enum class TemperatureUnit(@param:StringRes val label: Int) {
 interface WeatherOptions<T : WeatherOptions<T>> : WidgetOptions<T> {
     val place: Place?
     val unit: TemperatureUnit
+    val pictures: WeatherPictures
 
     fun withPlace(place: Place): T
 
     fun withUnit(unit: TemperatureUnit): T
+
+    fun withPictures(pictures: WeatherPictures): T
 }
 
 private val PLACE_NAME = stringPreferencesKey("place_name")
 private val PLACE_LATITUDE = stringPreferencesKey("place_latitude")
 private val PLACE_LONGITUDE = stringPreferencesKey("place_longitude")
 private val UNIT = stringPreferencesKey("temperature_unit")
+private val PICTURES = stringPreferencesKey("weather_pictures")
 
 internal fun readPlace(preferences: Preferences): Place? =
     Place.parse(preferences[PLACE_NAME], preferences[PLACE_LATITUDE], preferences[PLACE_LONGITUDE])
@@ -60,12 +64,15 @@ private fun WeatherOptions<*>.toSharedPreferences(): MutablePreferences = mutabl
     style.writeTo(it)
     place?.writeTo(it)
     it[UNIT] = unit.name
+    it[PICTURES] = pictures.name
 }
 
 data class CurrentWeatherOptions(
     override val style: WidgetStyle = WidgetStyle(),
     override val place: Place? = null,
     override val unit: TemperatureUnit = TemperatureUnit.Automatic,
+    override val pictures: WeatherPictures = WeatherPictures.Plain,
+    val look: WeatherLook = WeatherLook.Standard,
 ) : WeatherOptions<CurrentWeatherOptions> {
     override fun withStyle(style: WidgetStyle) = copy(style = style)
 
@@ -73,13 +80,19 @@ data class CurrentWeatherOptions(
 
     override fun withUnit(unit: TemperatureUnit) = copy(unit = unit)
 
-    override fun toPreferences(): Preferences = toSharedPreferences()
+    override fun withPictures(pictures: WeatherPictures) = copy(pictures = pictures)
+
+    override fun toPreferences(): Preferences = toSharedPreferences().also { it[LOOK] = look.name }
 
     companion object {
+        private val LOOK = stringPreferencesKey("weather_look")
+
         fun from(preferences: Preferences) = CurrentWeatherOptions(
             style = WidgetStyle.from(preferences),
             place = readPlace(preferences),
             unit = preferences.enum(UNIT, TemperatureUnit.Automatic),
+            pictures = preferences.enum(PICTURES, WeatherPictures.Plain),
+            look = preferences.enum(LOOK, WeatherLook.Standard),
         )
     }
 }
@@ -94,6 +107,7 @@ data class ForecastOptions(
     override val style: WidgetStyle = WidgetStyle(),
     override val place: Place? = null,
     override val unit: TemperatureUnit = TemperatureUnit.Automatic,
+    override val pictures: WeatherPictures = WeatherPictures.Plain,
     val content: ForecastContent = ForecastContent.HoursAndDays,
 ) : WeatherOptions<ForecastOptions> {
     override fun withStyle(style: WidgetStyle) = copy(style = style)
@@ -101,6 +115,8 @@ data class ForecastOptions(
     override fun withPlace(place: Place) = copy(place = place)
 
     override fun withUnit(unit: TemperatureUnit) = copy(unit = unit)
+
+    override fun withPictures(pictures: WeatherPictures) = copy(pictures = pictures)
 
     override fun toPreferences(): Preferences = toSharedPreferences().also { it[CONTENT] = content.name }
 
@@ -111,6 +127,7 @@ data class ForecastOptions(
             style = WidgetStyle.from(preferences),
             place = readPlace(preferences),
             unit = preferences.enum(UNIT, TemperatureUnit.Automatic),
+            pictures = preferences.enum(PICTURES, WeatherPictures.Plain),
             content = preferences.enum(CONTENT, ForecastContent.HoursAndDays),
         )
     }
