@@ -20,6 +20,7 @@ import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherLook
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherPictures
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherWidget
 import io.github.hussainhacko_svg.tonal.widgets.weather.sampleWeather
+import java.text.NumberFormat
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -51,7 +52,7 @@ class WeatherWidgetTest {
         val now = System.currentTimeMillis()
         store(WeatherRecord(sampleWeather(now - WeatherRecord.MIN_AGE), failures = 1, failedAt = now))
         val root = render(CurrentWeatherWidget(), CurrentWeatherOptions(place = PLACE), DpSize(64.dp, 90.dp))
-        val minutes = context.getString(R.string.age_minutes, "30")
+        val minutes = context.getString(R.string.age_minutes, NumberFormat.getIntegerInstance(context.resources.configuration.locales[0]).format(30))
         val texts = root.styledTexts().map { it.text.toString() }
         assertTrue(texts.toString(), texts.any { minutes in it })
     }
