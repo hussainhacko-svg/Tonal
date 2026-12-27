@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
             // Lets the screen draw first. A restart can mean a new language, which widgets need at once.
             if (savedInstanceState == null) delay(2.seconds)
             redrawWidgets(this@MainActivity)
-            if (savedInstanceState == null) followLocation(this@MainActivity)
+            if (savedInstanceState == null) followLocation(this@MainActivity, lifecycle)
         }
         setContent {
             TonalTheme {

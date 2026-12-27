@@ -17,6 +17,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import io.github.hussainhacko_svg.tonal.widgets.WidgetOptions
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,23 +34,26 @@ suspend fun requestPin(context: Context, kind: WidgetKind, options: WidgetOption
     if (!manager.isRequestPinAppWidgetSupported) return false
     // Glance can ask by itself, but draws the picture for the launcher at the smallest size.
     val preview = kind.newWidget().picture(context, options.toPreferences(), previewSize)
-    return manager.requestPinAppWidget(
-        ComponentName(context, kind.receiver),
-        Bundle().apply { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, preview) },
-        PendingIntent.getBroadcast(
-            context,
-            0,
-            addedIntent(context, kind, options),
-            // Mutable, because the launcher adds which widget it is.
-            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        ),
+    // Mutable, because the launcher adds which widget it is.
+    val callback = PendingIntent.getBroadcast(
+        context, 0, addedIntent(context, kind, options), PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_ONE_SHOT,
     )
+    return try {
+        manager.requestPinAppWidget(
+            ComponentName(context, kind.receiver),
+            Bundle().apply { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, preview) },
+            callback,
+        )
+    } catch (_: IllegalStateException) {
+        // The phone may have locked or the app left the foreground while drawing the preview.
+        false
+    }
 }
 
-/** The address keeps the intents of different widgets apart. */
+/** Extras alone cannot distinguish two pending placements of the same kind with different styles. */
 internal fun addedIntent(context: Context, kind: WidgetKind, options: WidgetOptions<*>): Intent =
     Intent(context, WidgetAddedReceiver::class.java)
-        .setData("tonal://added/${kind.name}".toUri())
+        .setData("tonal://added/${kind.name}/${UUID.randomUUID()}".toUri())
         .putExtra(KIND, kind.name)
         .putExtra(OPTIONS, options.toPreferences().toBundle())
 

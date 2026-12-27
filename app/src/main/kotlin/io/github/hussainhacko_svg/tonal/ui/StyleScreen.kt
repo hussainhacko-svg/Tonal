@@ -1,5 +1,6 @@
 package io.github.hussainhacko_svg.tonal.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,8 +43,17 @@ private val SHOWN = listOf(WidgetKind.DigitalClock, WidgetKind.Battery, WidgetKi
 @Composable
 fun StyleScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val style by remember { DefaultStyle.flow(context) }.collectAsState(WidgetStyle())
-    TabScreen(R.string.my_style, modifier) {
+    val loaded by remember { DefaultStyle.flow(context) }.collectAsState(null)
+    val style = loaded ?: return
+    var library by rememberSaveable { mutableStateOf(false) }
+    BackHandler(library) { library = false }
+    if (library) {
+        SavedStylesScreen(style, modifier) { library = false }
+        return
+    }
+    TabScreen(R.string.my_style, modifier, action = {
+        CollectionButton(R.string.saved_styles) { library = true }
+    }) {
         PreviewCard(style, Modifier.fillMaxWidth()) {
             BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
                 val size = DpSize(((maxWidth - 10.dp) / 2).coerceAtMost(180.dp), 140.dp)

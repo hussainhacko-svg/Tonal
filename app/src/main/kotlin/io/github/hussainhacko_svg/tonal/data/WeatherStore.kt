@@ -8,8 +8,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.time.DateTimeException
 import java.time.ZoneId
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONException
@@ -21,7 +23,10 @@ private val Context.weatherStore by preferencesDataStore("weather", ReplaceFileC
 class WeatherStore(private val context: Context) {
     /** Null if nothing was ever tried for this place. */
     fun record(place: Place): Flow<WeatherRecord?> =
-        context.weatherStore.data.map { it[stringPreferencesKey(place.key)] }.distinctUntilChanged().map { it?.let(::decode) }
+        context.weatherStore.data.map { it[stringPreferencesKey(place.key)] }
+            .distinctUntilChanged()
+            .map { it?.let(::decode) }
+            .flowOn(Dispatchers.Default)
 
     /** Everything stored, by [Place.key]. */
     fun records(): Flow<Map<String, WeatherRecord>> = context.weatherStore.data.map { stored ->

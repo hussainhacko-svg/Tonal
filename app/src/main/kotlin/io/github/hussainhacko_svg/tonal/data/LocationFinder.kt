@@ -8,11 +8,17 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.CancellationSignal
 import android.os.SystemClock
+import androidx.lifecycle.Lifecycle
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -28,9 +34,23 @@ object LocationFinder {
 
     fun isAllowed(context: Context): Boolean = context.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
 
-    /** Null without permission, when location is turned off, or when no location can be found. */
+    /** Stop a pending fix as soon as the requesting screen is no longer visible. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    suspend fun find(context: Context, lifecycle: Lifecycle): Place? =
+        lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }.distinctUntilChanged()
+            .mapLatest { visible -> if (visible) find(context) else null }.first()
+
+    /** A permission or location provider can disappear between the checks and the request. */
+    private suspend fun find(context: Context): Place? = try {
+        readLocation(context)
+    } catch (_: SecurityException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
     @SuppressLint("MissingPermission") // Checked by isAllowed.
-    suspend fun find(context: Context): Place? {
+    private suspend fun readLocation(context: Context): Place? {
         if (!isAllowed(context)) return null
         val manager = context.getSystemService(LocationManager::class.java)
         val providers = listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.hussainhacko_svg.tonal.data.FoundPlace
 import io.github.hussainhacko_svg.tonal.data.Place
@@ -47,6 +48,15 @@ class PlaceOptionTest {
         rule.waitForIdle()
         assertEquals(PARIS, chosen)
         rule.onNodeWithText("Paris").assertExists()
+    }
+
+    @Test
+    fun changingTheQueryImmediatelyRemovesThePreviousResults() {
+        show { listOf(FoundPlace(PARIS, "Texas")) }
+        rule.onNodeWithTag("city").performTextInput("Par")
+        rule.waitUntilExactlyOneExists(hasText("Texas"), TIMEOUT)
+        rule.onNodeWithTag("city").performTextReplacement("Cairo")
+        rule.onNodeWithText("Texas").assertDoesNotExist()
     }
 
     @Test

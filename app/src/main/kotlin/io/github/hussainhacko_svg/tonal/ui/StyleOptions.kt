@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -47,7 +48,6 @@ import io.github.hussainhacko_svg.tonal.design.WidgetColor
 import io.github.hussainhacko_svg.tonal.design.WidgetCorners
 import io.github.hussainhacko_svg.tonal.design.WidgetFont
 import io.github.hussainhacko_svg.tonal.design.WidgetStyle
-import kotlinx.coroutines.launch
 
 /** Shared by every widget's setup screen. */
 @Composable
@@ -181,13 +181,31 @@ fun StyleActions(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var saved by remember { mutableStateOf<WidgetStyle?>(null) }
+    var naming by rememberSaveable { mutableStateOf(false) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val library = rememberLibrary()
+    if (naming) NameStyleDialog(style, onClose = { naming = false })
+    if (choosing) StylePicker(library, { choosing = false }) {
+        onChange(it.style)
+        choosing = false
+    }
     Column(modifier.fillMaxWidth()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CollectionButton(R.string.save_style) { naming = true }
+            if (library != null && library.entries.isNotEmpty()) {
+                CollectionButton(R.string.saved_styles) { choosing = true }
+            }
+            CopyStyleButton(style)
+            library?.copied?.let { copied ->
+                TextButton({ onChange(copied) }, Modifier.heightIn(min = 48.dp), enabled = copied != style) {
+                    Text(stringResource(R.string.paste_style))
+                }
+            }
             if (canReuse) {
                 OutlinedButton(
                     modifier = Modifier.heightIn(min = 48.dp),
                     onClick = {
-                        scope.launch {
+                        scope.writeStyle(context) {
                             DefaultStyle.save(context, style)
                             saved = style
                         }

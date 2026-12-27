@@ -123,7 +123,7 @@ private fun StyleTile(panel: Panel, style: WidgetStyle, look: Painter?) {
 }
 
 @Composable
-private fun ColorDots(style: WidgetStyle) {
+internal fun ColorDots(style: WidgetStyle) {
     val second = style.shownSecondColor.takeIf { style.gradient != GradientDirection.None }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOfNotNull(style.background, second, style.shownText, style.shownAccent).distinct().forEach {

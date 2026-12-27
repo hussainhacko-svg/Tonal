@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -68,22 +69,41 @@ abstract class WeatherWidget<T : WeatherOptions<T>>(
     @Composable
     internal abstract fun Content(options: T, view: WeatherView.Ready, texts: WeatherTexts, space: DpSize)
 
+    override suspend fun pictureContent(context: Context, state: Preferences): @Composable (Preferences) -> Unit {
+        val store = WeatherStore(context)
+        val record = readPlace(state)?.let { store.record(it).first() }
+        return drawing(context, null, store) { record }
+    }
+
     override suspend fun content(context: Context, appWidgetId: Int?): @Composable (Preferences) -> Unit {
         val store = WeatherStore(context)
-        // For every place, because the widget may switch to another one while it is being drawn.
-        val initialRecords = store.records().first()
+        // A placed widget can change places during composition.
+        val records = store.records().first()
+        return drawing(context, appWidgetId, store) { records[it.key] }
+    }
+
+    private fun drawing(
+        context: Context,
+        appWidgetId: Int?,
+        store: WeatherStore,
+        initial: (Place) -> WeatherRecord?,
+    ): @Composable (Preferences) -> Unit {
         AppLocale.refresh(context)
         WeatherClock.refresh()
         return { state ->
             val options = readOptions(state)
             val place = options.place
-            val initialRecord = place?.let { initialRecords[it.key] }
+            val initialRecord = place?.let(initial)
             val record = if (appWidgetId == null) {
                 initialRecord
             } else {
-                remember(place) { place?.let(store::record) ?: flowOf(null) }.collectAsState(initialRecord).value
+                // Discard the previous city's reading immediately, before the new flow emits.
+                key(place) {
+                    remember { place?.let(store::record) ?: flowOf(null) }.collectAsState(initialRecord).value
+                }
             }
-            val view = weatherView(place, record, WeatherRepository.updating, WeatherClock.now)
+            val updating = place != null && WeatherRepository.isUpdating(place)
+            val view = weatherView(place, record, updating, WeatherClock.now)
             val hasNoPlace = view == WeatherView.NoPlace
             // A preview shows what the widget is for. Only a real widget can ask for a place.
             val shown = if (hasNoPlace && appWidgetId == null && previewsUseSample) sample(WeatherClock.now) else view
@@ -199,12 +219,15 @@ internal class WeatherTexts(
 
     fun temperature(celsius: Double): String = options.unit.format(celsius, locale)
 
-    /** How long ago the weather was measured, in whole hours or days. */
+    /** Compact age for a one-cell widget, including a failed refresh within the first hour. */
     fun age(isShort: Boolean): String {
-        val hours = ((view.now - view.weather.fetchedAt) / (60 * 60 * 1000L)).coerceAtLeast(1)
-        val isDays = hours >= 48
-        val number = NumberFormat.getIntegerInstance(locale).format(if (isDays) hours / 24 else hours)
-        val age = context.getString(if (isDays) R.string.age_days else R.string.age_hours, number)
+        val minutes = ((view.now - view.weather.fetchedAt) / 60_000L).coerceAtLeast(0)
+        val (value, unit) = when {
+            minutes < 60 -> minutes to R.string.age_minutes
+            minutes < 48 * 60 -> minutes / 60 to R.string.age_hours
+            else -> minutes / (24 * 60) to R.string.age_days
+        }
+        val age = context.getString(unit, NumberFormat.getIntegerInstance(locale).format(value))
         return if (isShort) age else context.getString(R.string.age_ago, age)
     }
 

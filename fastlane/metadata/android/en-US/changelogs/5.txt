@@ -1,0 +1,6 @@
+- Open My widgets to preview and edit each copy on your home screen.
+- Save and name styles, edit them, make copies and choose a default for new widgets.
+- Copy and paste a style without changing a widget’s layout, city or units.
+- City search, weather updates and adding multiple widgets are more reliable.
+
+Tested only in Pixel Launcher on Android 12 and 17 emulators. Real phones and other launchers remain untested.

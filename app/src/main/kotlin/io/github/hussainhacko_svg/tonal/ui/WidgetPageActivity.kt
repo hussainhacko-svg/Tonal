@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -58,10 +59,10 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.design.DefaultStyle
-import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import kotlinx.coroutines.launch
 
 private const val KIND = "kind"
+private const val COPIED = "copied"
 
 /** One widget with its ready-made styles, to add it to the home screen. */
 class WidgetPageActivity : ComponentActivity() {
@@ -86,7 +87,7 @@ class WidgetPageActivity : ComponentActivity() {
 }
 
 /** About the size of a newly placed widget, so that the pictures here look like the result. */
-private val WidgetKind.placedSize: DpSize
+internal val WidgetKind.placedSize: DpSize
     get() = when (this) {
         WidgetKind.Calendar -> DpSize(300.dp, 250.dp)
         WidgetKind.Forecast -> DpSize(300.dp, 190.dp)
@@ -97,12 +98,26 @@ private val WidgetKind.placedSize: DpSize
 private fun WidgetPage(kind: WidgetKind, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val style by remember { DefaultStyle.flow(context) }.collectAsState(WidgetStyle())
+    val loaded by remember { DefaultStyle.flow(context) }.collectAsState(null)
+    val style = loaded ?: return
     val presets = remember(style) { kind.presets(style) }
     val widget = remember { kind.newWidget() }
     var chosen by rememberSaveable { mutableIntStateOf(0) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    var savedId by rememberSaveable { mutableStateOf<String?>(null) }
+    val library = rememberLibrary()
+    if (savedId != null && library == null) return
+    val saved = library?.entries?.find { it.id == savedId }
+    if (choosing) StylePicker(library, { choosing = false }) {
+        savedId = it.id
+        choosing = false
+    }
     var unsupported by remember { mutableStateOf(false) }
-    val options = presets[chosen].options
+    val customStyle = if (savedId == COPIED) library?.copied else saved?.style
+    val options = remember(customStyle, presets, chosen) {
+        val base = presets[chosen].options
+        if (customStyle == null) base else base.withStyle(customStyle)
+    }
 
     val header = @Composable { modifier: Modifier ->
         PreviewCard(options.style, modifier) {
@@ -126,7 +141,21 @@ private fun WidgetPage(kind: WidgetKind, onBack: () -> Unit) {
                 modifier = Modifier.padding(top = 16.dp, bottom = 8.dp).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            PresetGrid(kind, presets, chosen) { chosen = it }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (library != null && library.entries.isNotEmpty()) {
+                    CollectionButton(R.string.saved_styles) { choosing = true }
+                }
+                if (library?.copied != null) {
+                    CollectionButton(R.string.paste_style) { savedId = COPIED }
+                }
+            }
+            if (customStyle != null) {
+                Text(saved?.name ?: stringResource(R.string.copied_style), style = MaterialTheme.typography.titleMedium)
+            }
+            PresetGrid(kind, presets, if (customStyle == null) chosen else -1) {
+                savedId = null
+                chosen = it
+            }
         }
     }
     val add = @Composable {

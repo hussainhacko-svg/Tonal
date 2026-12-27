@@ -66,7 +66,7 @@ data class WeatherRecord(val weather: Weather? = null, val failures: Int = 0, va
     }
 
     /** Whether to tell the user how old the weather is. */
-    fun isOld(now: Long): Boolean = weather != null && (now - weather.fetchedAt !in 0 until OLD_AGE)
+    fun isOld(now: Long): Boolean = weather != null && (failures > 0 || now - weather.fetchedAt !in 0 until OLD_AGE)
 
     companion object {
         private const val MINUTE = 60_000L

@@ -22,7 +22,7 @@ class WeatherRepository(
         val record = store.record(place).first() ?: WeatherRecord()
         val now = clock()
         if (!record.isDue(now, manual)) return@withLock
-        updating = true
+        updatingKey = place.key
         try {
             val result = try {
                 WeatherRecord(provider.forecast(place, now))
@@ -31,7 +31,7 @@ class WeatherRepository(
             }
             store.save(place, result)
         } finally {
-            updating = false
+            updatingKey = null
         }
     }
 
@@ -39,8 +39,9 @@ class WeatherRepository(
         /** One request at a time, so that widgets for the same place do not both fetch it. */
         private val lock = Mutex()
 
-        /** Whether weather is being fetched right now. Observable by widgets. */
-        var updating: Boolean by mutableStateOf(false)
-            internal set
+        private var updatingKey: String? by mutableStateOf(null)
+
+        /** Widgets sharing a place share its progress indicator too. */
+        fun isUpdating(place: Place): Boolean = updatingKey == place.key
     }
 }

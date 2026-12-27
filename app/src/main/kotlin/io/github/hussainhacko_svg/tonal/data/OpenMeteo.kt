@@ -26,26 +26,26 @@ object OpenMeteo : WeatherProvider {
     }
 
     override suspend fun search(query: String, language: String): List<FoundPlace> = parsing {
-        val name = withContext(Dispatchers.IO) { URLEncoder.encode(query, "UTF-8") }
+        val name = URLEncoder.encode(query, "UTF-8")
         parsePlaces(get("https://geocoding-api.open-meteo.com/v1/search?name=$name&count=$MAX_RESULTS&language=$language&format=json"))
     }
 
-    private suspend fun <T> parsing(block: suspend () -> T): T = try {
-        block()
+    private suspend fun <T> parsing(block: () -> T): T = try {
+        withContext(Dispatchers.IO) { block() }
     } catch (e: JSONException) {
         throw IOException(e)
     } catch (e: DateTimeException) {
         throw IOException(e)
     }
 
-    private suspend fun get(url: String): String = withContext(Dispatchers.IO) {
+    private fun get(url: String): String {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = TIMEOUT_MILLIS
             connection.readTimeout = TIMEOUT_MILLIS
             connection.setRequestProperty("Accept", "application/json")
             if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode}")
-            connection.inputStream.bufferedReader().use { it.readText() }
+            return connection.inputStream.bufferedReader().use { it.readText() }
         } finally {
             connection.disconnect()
         }

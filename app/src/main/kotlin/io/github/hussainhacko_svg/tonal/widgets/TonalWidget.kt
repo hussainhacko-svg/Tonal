@@ -29,6 +29,10 @@ abstract class TonalWidget : GlanceAppWidget() {
      */
     protected abstract suspend fun content(context: Context, appWidgetId: Int?): @Composable (Preferences) -> Unit
 
+    /** A picture has fixed options, so widgets can load only the data those options need. */
+    protected open suspend fun pictureContent(context: Context, state: Preferences): @Composable (Preferences) -> Unit =
+        content(context, null)
+
     final override suspend fun provideGlance(context: Context, id: GlanceId) {
         val initial = loadWidgetState(context, id)
         val content = content(context, GlanceAppWidgetManager(context).getAppWidgetId(id).takeIf { it > 0 })
@@ -43,7 +47,7 @@ abstract class TonalWidget : GlanceAppWidget() {
      * can read a drawing that is still changing, and crash.
      */
     suspend fun picture(context: Context, state: Preferences, size: DpSize): RemoteViews = withContext(Dispatchers.Default.limitedParallelism(1)) {
-        val content = content(context, null)
+        val content = pictureContent(context, state)
         Picture(size) { content(state) }.composeForPreview(context, AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN)
     }
 

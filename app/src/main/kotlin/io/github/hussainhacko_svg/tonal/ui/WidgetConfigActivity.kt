@@ -167,6 +167,13 @@ abstract class WidgetConfigActivity<T : WidgetOptions<T>>(
 
     private fun save(glanceId: GlanceId, appWidgetId: Int, options: T) {
         lifecycleScope.launch {
+            // A widget opened from Tonal can be removed while its editor is in the background.
+            if (AppWidgetManager.getInstance(this@WidgetConfigActivity).getAppWidgetInfo(appWidgetId)?.provider !=
+                ComponentName(this@WidgetConfigActivity, receiver)
+            ) {
+                finish()
+                return@launch
+            }
             updateAppWidgetState(this@WidgetConfigActivity, PreferencesGlanceStateDefinition, glanceId) {
                 options.toPreferences()
             }

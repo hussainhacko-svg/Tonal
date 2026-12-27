@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -32,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.hussainhacko_svg.tonal.R
 import io.github.hussainhacko_svg.tonal.data.FoundPlace
 import io.github.hussainhacko_svg.tonal.data.LocationFinder
@@ -63,10 +65,12 @@ fun PlaceOption(place: Place?, provider: WeatherProvider = OpenMeteo, onSelect: 
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val language = LocalLocale.current.platformLocale.language
+    var findingLocation by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
-    var search by remember { mutableStateOf<Search>(Search.None) }
+    var search by remember(query, language) { mutableStateOf<Search>(Search.None) }
 
     fun select(chosen: Place) {
+        findingLocation = false
         query = ""
         focus.clearFocus()
         onSelect(chosen)
@@ -112,7 +116,7 @@ fun PlaceOption(place: Place?, provider: WeatherProvider = OpenMeteo, onSelect: 
                 state.places.forEach { found -> FoundPlaceRow(found) { select(found.place) } }
             }
         }
-        MyLocationButton(onFound = ::select)
+        MyLocationButton(findingLocation, { findingLocation = it }, ::select)
         LinkText(R.string.credit_weather, R.string.url_open_meteo)
     }
 }
@@ -136,32 +140,32 @@ private fun FoundPlaceRow(found: FoundPlace, onClick: () -> Unit) {
 
 /** Explains why before Android asks for permission. City search keeps working if the answer is no. */
 @Composable
-private fun MyLocationButton(onFound: (Place) -> Unit) {
+private fun MyLocationButton(finding: Boolean, onFindingChange: (Boolean) -> Unit, onFound: (Place) -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val select by rememberUpdatedState(onFound)
     var isExplaining by rememberSaveable { mutableStateOf(false) }
     // Not saved, because rotating the phone also ends the search it is about.
     var message by remember { mutableStateOf<Int?>(null) }
 
-    fun find() {
-        message = R.string.location_finding
-        scope.launch {
-            val place = LocationFinder.find(context)
-            message = if (place == null) R.string.location_not_found else null
-            place?.let(onFound)
-        }
+    LaunchedEffect(finding, lifecycle) {
+        if (!finding) return@LaunchedEffect
+        message = null
+        val place = LocationFinder.find(context, lifecycle)
+        onFindingChange(false)
+        if (place == null) message = R.string.location_not_found else select(place)
     }
 
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isAllowed ->
-        if (isAllowed) find() else message = R.string.location_denied
+        if (isAllowed) onFindingChange(true) else message = R.string.location_denied
     }
     OutlinedButton(
-        onClick = { if (LocationFinder.isAllowed(context)) find() else isExplaining = true },
-        enabled = message != R.string.location_finding,
+        onClick = { if (LocationFinder.isAllowed(context)) onFindingChange(true) else isExplaining = true },
+        enabled = !finding,
     ) {
         Text(stringResource(R.string.use_my_location))
     }
-    message?.let { Note(it) }
+    if (finding) Note(R.string.location_finding) else message?.let { Note(it) }
     if (isExplaining) {
         AlertDialog(
             onDismissRequest = { isExplaining = false },

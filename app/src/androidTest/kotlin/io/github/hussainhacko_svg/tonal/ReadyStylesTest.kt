@@ -25,6 +25,7 @@ import io.github.hussainhacko_svg.tonal.ui.asLauncher
 import io.github.hussainhacko_svg.tonal.ui.writeTo
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +33,15 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ReadyStylesTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test
+    fun twoPendingPlacementsOfOneKindKeepSeparateCallbacks() {
+        val kind = WidgetKind.CurrentWeather
+        val styles = kind.presets(WidgetStyle())
+        val first = addedIntent(context, kind, styles.first().options)
+        val second = addedIntent(context, kind, styles.last().options)
+        assertFalse(first.filterEquals(second))
+    }
 
     /** The launcher sends the intent back from another process, so it goes through a parcel here. */
     @Test

@@ -18,6 +18,12 @@ Tonal has no ads, tracking or accounts. It uses the internet only for weather an
 
 A beta is available under [Releases](https://github.com/hussainhacko-svg/Tonal/releases). It was tested only on emulators, not yet on a real phone. See [RELEASING.md](RELEASING.md) for what is left before the first stable release.
 
+## Personalization in the 0.4.0 development build
+
+Open **Widgets → My widgets** to see each copy on your home screen. Tap a preview to edit that copy. To reuse its appearance, tap **Copy style**, edit another widget, then choose **Paste style** and **Save**. You can also paste when adding a widget. The clock face, weather location and other widget-specific settings stay with the destination.
+
+Use **Save as new style** in the editor to keep a named copy. Under **My style → Saved styles**, tap a name to edit, rename, duplicate or delete it. **Use for new widgets** copies that style to your default. Later edits to the saved style leave your default and placed widgets alone. Styles and the last copied appearance stay inside Tonal.
+
 ## Build
 
 Needs the Android SDK and JDK 17 or later.

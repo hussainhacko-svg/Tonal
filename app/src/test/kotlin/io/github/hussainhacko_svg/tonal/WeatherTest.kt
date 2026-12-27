@@ -11,6 +11,7 @@ import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastContent
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastOptions
 import io.github.hussainhacko_svg.tonal.widgets.weather.TemperatureUnit
 import io.github.hussainhacko_svg.tonal.widgets.weather.WeatherView
+import io.github.hussainhacko_svg.tonal.widgets.weather.followIfAutomatic
 import io.github.hussainhacko_svg.tonal.widgets.weather.weatherView
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -54,6 +55,17 @@ class WeatherTest {
     }
 
     @Test
+    fun lateLocationOnlyChangesWidgetsStillUsingAutomaticLocation() {
+        val updated = Place.at(null, 31.0, 32.0)
+        val named = CurrentWeatherOptions(place = cairo).toPreferences()
+        assertEquals(named, named.followIfAutomatic(updated))
+        assertEquals(emptyPreferences(), emptyPreferences().followIfAutomatic(updated))
+
+        val forecast = ForecastOptions(place = Place.at(null, 1.0, 2.0), unit = TemperatureUnit.Fahrenheit)
+        assertEquals(forecast.copy(place = updated), ForecastOptions.from(forecast.toPreferences().followIfAutomatic(updated)))
+    }
+
+    @Test
     fun freshWeatherIsNeverFetchedAgain() {
         val record = WeatherRecord(weather)
         assertFalse(record.isDue(noon + 29 * MINUTE, manual = false))
@@ -69,6 +81,16 @@ class WeatherTest {
         assertEquals(360, wait(100))
         assertTrue(WeatherRecord(null, 6, noon).isDue(noon + MINUTE, manual = true))
         assertTrue(WeatherRecord().isDue(noon, manual = false))
+    }
+
+    @Test
+    fun failedRefreshShowsTheAgeEvenBeforeTheFirstHour() {
+        val now = noon + WeatherRecord.MIN_AGE
+        val record = WeatherRecord(weather, failures = 1, failedAt = now)
+        val view = weatherView(cairo, record, isUpdating = false, now) as WeatherView.Ready
+        assertEquals(weather.current, view.current)
+        assertTrue(view.isOld)
+        assertFalse(WeatherRecord(weather).isOld(now))
     }
 
     @Test

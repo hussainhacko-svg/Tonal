@@ -20,8 +20,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -69,6 +71,7 @@ class WeatherDataTest {
         val repository = WeatherRepository(context, provider) { NOW }
         List(5) { async { repository.refresh(PLACE) } }.awaitAll()
         assertEquals(1, provider.requests)
+        assertFalse(WeatherRepository.isUpdating(PLACE))
         forget()
     }
 
@@ -108,6 +111,9 @@ class WeatherDataTest {
         var isBroken = false
 
         override suspend fun forecast(place: Place, now: Long): Weather {
+            assertTrue(WeatherRepository.isUpdating(place))
+            assertTrue(WeatherRepository.isUpdating(Place.at(null, 1.0, 2.0)))
+            assertFalse(WeatherRepository.isUpdating(Place.at("Other", 3.0, 4.0)))
             requests++
             if (isBroken) throw IOException("broken")
             return sampleWeather(now)

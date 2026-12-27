@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Tonal</string>
     <string name="add_to_home_screen">Add to home screen</string>
-    <string name="add_unsupported">This launcher can\'t add widgets from an app. Touch and hold your home screen, then choose Widgets.</string>
+    <string name="add_unsupported">Couldn\'t add the widget. Try again or touch and hold your home screen, then choose Widgets.</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
     <string name="widget_preview">Widget preview</string>
@@ -141,6 +141,7 @@
     <string name="option_pictures">Pictures</string>
     <string name="pictures_plain">One color</string>
     <string name="pictures_color">Colorful</string>
+    <string name="age_minutes">%1$sm</string>
     <string name="age_hours">%1$sh</string>
     <string name="age_days">%1$sd</string>
     <string name="age_ago">%1$s ago</string>
@@ -228,4 +229,30 @@
     <string name="discard_title">Discard changes?</string>
     <string name="discard">Discard</string>
     <string name="keep_editing">Keep editing</string>
+    <string name="my_widgets">My widgets</string>
+    <string name="widget_copy">%1$s · %2$s</string>
+    <string name="no_widgets">Add a widget to your home screen to edit it here.</string>
+    <string name="browse_widgets">Browse widgets</string>
+    <string name="load_retry">Couldn’t load widgets. Tap to retry.</string>
+    <string name="saved_styles">Saved styles</string>
+    <string name="save_style">Save as new style</string>
+    <string name="copy_style">Copy style</string>
+    <string name="paste_style">Paste style</string>
+    <string name="style_copied">Style copied. Paste it in another widget’s settings.</string>
+    <string name="style_saved">Style saved</string>
+    <string name="style_name">Style name</string>
+    <string name="name_taken">Choose a different name.</string>
+    <string name="save_current_style">Save current style</string>
+    <string name="library_note">Save the style for new widgets here, or save a style while editing a widget.</string>
+    <string name="edit_style">Edit style</string>
+    <string name="rename_style">Rename</string>
+    <string name="duplicate_style">Duplicate</string>
+    <string name="delete_style">Delete</string>
+    <string name="delete_style_title">Delete “%1$s”?</string>
+    <string name="delete_style_note">Your widgets and default style will stay the same.</string>
+    <string name="edit_widget">Edit</string>
+    <string name="current_default">Matches default</string>
+    <string name="copied_style">Copied style</string>
+    <string name="style_storage_error">Couldn’t access saved styles. Try again.</string>
+    <string name="style_missing">This style was deleted. Save it as a new style.</string>
 </resources>

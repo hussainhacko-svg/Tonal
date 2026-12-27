@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -16,12 +17,17 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.hussainhacko_svg.tonal.design.ColorFamily
+import io.github.hussainhacko_svg.tonal.design.Styles
+import io.github.hussainhacko_svg.tonal.design.WidgetStyle
 import io.github.hussainhacko_svg.tonal.design.WidgetCorners
 import io.github.hussainhacko_svg.tonal.ui.Panel
 import io.github.hussainhacko_svg.tonal.ui.TonalTheme
 import io.github.hussainhacko_svg.tonal.ui.WidgetConfigScreen
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockOptions
+import java.util.UUID
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -36,6 +42,37 @@ class WidgetConfigScreenTest {
 
     private var saved: DigitalClockOptions? = null
     private var isCancelled = false
+
+    @Test
+    fun pickerAndPasteStayInTheDraftUntilSave() {
+        val context = rule.activity
+        val name = UUID.randomUUID().toString()
+        val before = runBlocking { Styles.flow(context).first().copied }
+        val pasted = WidgetStyle(corners = WidgetCorners.Full)
+        try {
+            runBlocking {
+                Styles.save(context, name, WidgetStyle(corners = WidgetCorners.Square))
+                Styles.copy(context, pasted)
+            }
+            show()
+            rule.waitUntil(5000) { rule.onAllNodesWithText(text(R.string.saved_styles)).fetchSemanticsNodes().isNotEmpty() }
+            open(R.string.saved_styles)
+            rule.onNodeWithText(name).performClick()
+            open(R.string.tab_shape)
+            rule.onNodeWithText(text(R.string.corner_square)).assertIsSelected()
+            back()
+            rule.waitUntil(5000) { rule.onAllNodesWithText(text(R.string.paste_style)).fetchSemanticsNodes().isNotEmpty() }
+            open(R.string.paste_style)
+            assertNull(saved)
+            rule.onNodeWithText(text(R.string.save)).performClick()
+            assertEquals(DigitalClockOptions(pasted), saved)
+        } finally {
+            runBlocking {
+                Styles.copy(context, before)
+                Styles.flow(context).first().entries.find { it.name == name }?.let { Styles.delete(context, it.id) }
+            }
+        }
+    }
 
     @Test
     fun choicesFromSeveralPanelsAreSaved() {

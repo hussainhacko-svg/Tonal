@@ -47,6 +47,29 @@ class WeatherWidgetTest {
     }
 
     @Test
+    fun aFailedRefreshInTheFirstHourShowsMinutesInOneCell() {
+        val now = System.currentTimeMillis()
+        store(WeatherRecord(sampleWeather(now - WeatherRecord.MIN_AGE), failures = 1, failedAt = now))
+        val root = render(CurrentWeatherWidget(), CurrentWeatherOptions(place = PLACE), DpSize(64.dp, 90.dp))
+        val minutes = context.getString(R.string.age_minutes, "30")
+        val texts = root.styledTexts().map { it.text.toString() }
+        assertTrue(texts.toString(), texts.any { minutes in it })
+    }
+
+    @Test
+    fun previewShowsOnlyTheChosenPlacesWeather() {
+        store(WeatherRecord(sampleWeather(System.currentTimeMillis())))
+        val size = DpSize(320.dp, 170.dp)
+        fun preview(place: Place): List<String> {
+            val options = CurrentWeatherOptions(place = place)
+            val views = runBlocking { CurrentWeatherWidget().picture(context, options.toPreferences(), size) }
+            return views.show(size).styledTexts().map { it.text.toString() }
+        }
+        assertTrue(PLACE.name in preview(PLACE))
+        assertEquals(listOf(context.getString(R.string.loading)), preview(Place.at("Elsewhere", 0.0, 0.0)))
+    }
+
+    @Test
     fun forecastFitsInEveryStyle() {
         for (content in ForecastContent.entries) {
             assertFits(problemsInEveryStyle(::ForecastWidget, ForecastOptions(content = content), FORECAST_SIZES) { root, _ -> root.styledTexts().problems() })

@@ -1,5 +1,6 @@
 package io.github.hussainhacko_svg.tonal.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,7 +13,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,7 +38,15 @@ private val NAME_GAP = 7.dp
 /** Every widget, laid out like a home screen. Two halves side by side on wider screens. */
 @Composable
 fun GalleryScreen(modifier: Modifier = Modifier) {
-    TabScreen(R.string.app_name, modifier) {
+    var managing by rememberSaveable { mutableStateOf(false) }
+    BackHandler(managing) { managing = false }
+    if (managing) {
+        MyWidgets(modifier) { managing = false }
+        return
+    }
+    TabScreen(R.string.app_name, modifier, action = {
+        CollectionButton(R.string.my_widgets) { managing = true }
+    }) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth >= 600.dp) {
                 val half = (maxWidth - 24.dp) / 2

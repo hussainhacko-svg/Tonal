@@ -20,11 +20,19 @@ New in `0.2.0-beta.1` (2026-12-25): a calendar widget with five looks, much fast
 
 New in `0.3.0-beta.1` (2026-12-25): the owner chose the "C Mosaic" mockup, and it was built the same day. The app now has a bar with three screens: Widgets (every widget on one page, laid out like a home screen), My style (the style for new widgets) and Settings. A setup screen starts with an overview of tiles; an open tile turns the others into a row under the preview, which stays in view. Previews also keep up while a slider moves, and show a large widget at its true size. All 80 device tests passed on both emulators. A minified release build was tried in Pixel Launcher on both: adding a clock in a ready-made style, then changing its corners. The new screens were seen in light on both, dark in English on Android 17, and at 200% font size and in landscape in Arabic on Android 12. The signed release was then tried on both: updating over `0.2.0-beta.1` with a calendar placed, adding all seven widgets, restarting, choosing a city for current weather, and opening the setup screens of the date, calendar and forecast widgets. Not tried with this release: resizing and removing by hand, and a live forecast.
 
+The [27 December audit](docs/audit-2026-12-27.md) covers local fixes since the last beta. Unit tests and lint passed, and the debug and minified builds succeeded. Device tests ran on Android 12 and 17 emulators. In Pixel Launcher, a minified build signed for testing kept two different clock styles on Android 12. On Android 17, city search, a live Cairo forecast, resizing and removal worked. These checks cover the local build only. Real phone and other launcher checks remain open.
+
+The local `0.4.0-beta.1` build (version code 5, 2026-12-27) adds My widgets, named saved styles and copying styles between widgets. The keyboard’s Done key saves a style when the keyboard covers the buttons in landscape. The latest published version remains `0.3.0-beta.1`. The local test APK uses the Android debug key, so it cannot update an installation from GitHub.
+
+All 90 device tests passed on both emulators before the keyboard change. After it, all 10 tests for the app screens, style library and widget editor passed again on each. A clean app build passed all 48 unit tests and lint. In Pixel Launcher, the minified test APK kept two different clock layouts on Android 12 (English, light) and a battery widget on Android 17 (Arabic, dark). On Android 17 at 200% font size in landscape, Done rejected a duplicate name and saved a new one. Deleting that style left the original and the battery widget intact. Updating over the published beta with its release key remains untested for this version.
+
 Next steps:
 
 1. Settle the owner's decisions in [RELEASING.md](RELEASING.md).
 2. Test on a real phone and in launchers other than Pixel Launcher, and have the Arabic reviewed.
 3. Add store screenshots, then release.
+
+See [ROADMAP.md](ROADMAP.md) for future versions, priorities and feature ideas. The version numbers are tentative. Confirm scope changes with the owner under [RULES.md](RULES.md) before implementation.
 
 ## Owner's decisions
 
@@ -58,6 +66,8 @@ Do not change these without asking.
 | Forecast | Coming hours and days | 2x2 to full width |
 
 The app itself (`ui/TonalApp.kt`) has a widget gallery, the style for new widgets and settings, plus a page for each widget with ready-made styles and a setup screen with a live preview. The options on a setup screen are grouped in panels (`ui/Panel.kt`): color, text and shape for every widget, plus `ownPanels` for its own choices. Leaving with unsaved changes asks first.
+
+**My widgets** in the gallery reads each provider’s current IDs from Android on resume. A tap opens the existing configuration activity for that ID. **Saved styles** in My style manages named copies. `design/StyleLibrary.kt` stores only `WidgetStyle` values and names in a separate local DataStore, including the last copied style. Apply styles with `withStyle` to preserve all other options. New widgets, the default and saved styles all use independent snapshots.
 
 ### Looks
 
@@ -127,6 +137,16 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ```
 
 Emulators: `Tonal_API_31` (Android 12) and `Medium_Phone_API_37.0` (Android 17). Start one with `~/Library/Android/sdk/emulator/emulator -avd <name>`.
+
+On the Windows test machine, use Android Studio’s bundled JDK and the local Android SDK in PowerShell.
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+$env:ANDROID_HOME = "$HOME\AppData\Local\Android\Sdk"
+.\gradlew.bat :app:clean :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --no-build-cache
+```
+
+The local test emulators `TonalBeta31` and `TonalBeta37` live under `build/avd`. Set `ANDROID_AVD_HOME` to that directory to use them. Cleaning just `:app` preserves the emulator disks, screenshots and test APK in the root `build` directory.
 
 ## Open questions
 

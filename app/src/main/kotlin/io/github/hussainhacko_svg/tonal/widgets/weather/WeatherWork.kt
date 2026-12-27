@@ -6,12 +6,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
+import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
 import androidx.glance.state.PreferencesGlanceStateDefinition
+import androidx.lifecycle.Lifecycle
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -42,6 +44,11 @@ abstract class WeatherWidgetReceiver : LocalizedWidgetReceiver() {
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
         WeatherWork.sync(context)
+        if (!WeatherWork.isNeeded(context)) {
+            val manager = WorkManager.getInstance(context)
+            manager.cancelUniqueWork(WHEN_ONLINE)
+            manager.cancelUniqueWork(REFRESH_NOW)
+        }
     }
 }
 
@@ -81,7 +88,7 @@ class WeatherWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             // with nothing to show count it as an error, which they then explain.
             places.filter { store.record(it).first()?.weather?.now(System.currentTimeMillis()) == null }
                 .forEach { repository.refresh(it) }
-            if (places.isNotEmpty()) refreshWhenOnline(context)
+            if (places.isNotEmpty() && WeatherWork.isNeeded(context)) refreshWhenOnline(context)
         }
         updateWeatherWidgets(context)
         return Result.success()
@@ -136,18 +143,25 @@ private suspend fun weatherWidgetIds(context: Context) = GlanceAppWidgetManager(
  * Moves widgets that show the user's own location to where the user is now. Called when the app is
  * opened, because it never uses the location in the background.
  */
-suspend fun followLocation(context: Context) {
+suspend fun followLocation(context: Context, lifecycle: Lifecycle) {
     if (!LocationFinder.isAllowed(context) || !isOnline(context)) return
     val ids = weatherWidgetIds(context).filter { id ->
         readPlace(getAppWidgetState(context, PreferencesGlanceStateDefinition, id))?.let { it.name == null } ?: false
     }
     if (ids.isEmpty()) return
-    val place = LocationFinder.find(context) ?: return
+    val place = LocationFinder.find(context, lifecycle) ?: return
     // Until there is weather for the new location, the weather of the last one is more useful than none.
     WeatherRepository(context).refresh(place)
     if (WeatherStore(context).record(place).first()?.weather == null) return
     ids.forEach { id ->
-        updateAppWidgetState(context, PreferencesGlanceStateDefinition, id) { it.toMutablePreferences().also(place::writeTo) }
+        updateAppWidgetState(context, PreferencesGlanceStateDefinition, id) { it.followIfAutomatic(place) }
     }
     updateWeatherWidgets(context)
+}
+
+/** A user may have saved a city or removed this widget while the location or forecast was pending. */
+internal fun Preferences.followIfAutomatic(place: Place): Preferences {
+    val current = readPlace(this) ?: return this
+    if (current.name != null || current == place) return this
+    return toMutablePreferences().also(place::writeTo)
 }

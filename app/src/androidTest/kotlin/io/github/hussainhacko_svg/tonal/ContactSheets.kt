@@ -34,6 +34,8 @@ import io.github.hussainhacko_svg.tonal.widgets.clock.ClockMarkers
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClock
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalClockOptions
 import io.github.hussainhacko_svg.tonal.widgets.clock.DigitalLook
+import io.github.hussainhacko_svg.tonal.widgets.date.DateWidget
+import io.github.hussainhacko_svg.tonal.widgets.date.DateWidgetOptions
 import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherOptions
 import io.github.hussainhacko_svg.tonal.widgets.weather.CurrentWeatherWidget
 import io.github.hussainhacko_svg.tonal.widgets.weather.ForecastContent
@@ -117,6 +119,15 @@ class ContactSheets {
     )
 
     @Test
+    fun date() = draw(
+        "date",
+        SMALL_SIZES + listOf(DpSize(150.dp, 170.dp), DpSize(320.dp, 90.dp)),
+        { DateWidget() },
+        DateWidgetOptions(),
+        DateWidgetOptions(BLUE, showWeekday = false),
+    )
+
+    @Test
     fun calendar() = draw(
         "calendar",
         SMALL_SIZES + listOf(DpSize(150.dp, 170.dp), DpSize(320.dp, 90.dp), DpSize(320.dp, 170.dp), DpSize(320.dp, 250.dp)),
@@ -129,6 +140,7 @@ class ContactSheets {
         val density = context.resources.displayMetrics.density / 2
         fun px(dp: Float) = (dp * density).toInt()
         val locale = SystemLocale.current
+        val defaultLocale = Locale.getDefault()
         val gap = 12f
         val sheet = Bitmap.createBitmap(
             px(sizes.sumOf { it.width.value.toDouble() }.toFloat() + gap * (sizes.size + 1)),
@@ -141,6 +153,8 @@ class ContactSheets {
                 val canvas = Canvas(sheet)
                 canvas.drawColor(Color.rgb(90, 110, 130))
                 SETTINGS.forEachIndexed { row, setting ->
+                    // TextClock formats the actual words and digits with the host process locale.
+                    Locale.setDefault(setting.locale)
                     val configured = setting.context()
                     SystemLocale.current = setting.locale
                     var x = gap
@@ -158,6 +172,7 @@ class ContactSheets {
                 File(folder, "$name-$index.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
         } finally {
+            Locale.setDefault(defaultLocale)
             SystemLocale.current = locale
         }
     }
@@ -169,8 +184,7 @@ class ContactSheets {
             Configuration(io.github.hussainhacko_svg.tonal.context.resources.configuration).apply {
                 val night = if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
                 uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or night
-                setLocale(locale)
-                setLayoutDirection(locale)
+                setLocale(this@Setting.locale)
                 fontScale = this@Setting.fontScale
             },
         )
